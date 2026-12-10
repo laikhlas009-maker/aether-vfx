@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aether Bus // Easy 360° Bus Booking</title>
+  <title>Aether Bus // Real Bus &amp; Seat Booking</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <div class="shell">
@@ -16,7 +16,7 @@
         <div class="brand-icon">🚌</div>
         <div>
           <div class="brand-name">AETHER BUS</div>
-          <div class="brand-sub" data-i18n="brand_sub">Easy 360° Bus Booking</div>
+          <div class="brand-sub" data-i18n="brand_sub">Real Bus &amp; Seat Booking</div>
         </div>
       </a>
       <div class="lang-switch" role="group" aria-label="Language">
@@ -28,13 +28,13 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <div class="eyebrow" data-i18n="eyebrow">● LIVE SEAT AVAILABILITY &amp; 3D PREVIEW</div>
-        <h1 data-i18n="hero_title">Book Your Bus Seat Easily. Preview in 3D.</h1>
-        <p data-i18n="hero_desc">Choose your route, rotate the bus 360° to check the outside and inside cabin, and pick your exact seat in seconds.</p>
+        <div class="eyebrow" data-i18n="eyebrow">● LIVE SEAT AVAILABILITY &amp; REAL BUS PREVIEW</div>
+        <h1 data-i18n="hero_title">Book Your Bus Seat Easily. Inspect the Real Bus.</h1>
+        <p data-i18n="hero_desc">Choose your route, see the real bus exterior, inside cabin, and driver cockpit, and pick your exact seat in seconds.</p>
 
         <div class="steps-bar">
           <div class="step-pill"><b>1</b> <span data-i18n="step1">Pick Route</span></div>
-          <div class="step-pill"><b>2</b> <span data-i18n="step2">View 3D Bus</span></div>
+          <div class="step-pill"><b>2</b> <span data-i18n="step2">View Real Bus</span></div>
           <div class="step-pill"><b>3</b> <span data-i18n="step3">Select Seat</span></div>
           <div class="step-pill"><b>4</b> <span data-i18n="step4">Get E-Ticket</span></div>
         </div>
@@ -116,13 +116,13 @@
     </footer>
   </div>
 
-  <!-- 3D BUS & SEAT BOOKING MODAL -->
+  <!-- REAL BUS & SEAT BOOKING MODAL -->
   <div class="modal-backdrop" id="seat-modal">
     <div class="modal">
       <div class="modal-head">
         <div>
           <div class="modal-route" id="modal-route">Kolkata → Bhubaneswar</div>
-          <h3 id="modal-bus-name">Volvo 9600 AC</h3>
+          <h3 id="modal-bus-name">Volvo 9600 Multi-Axle AC</h3>
         </div>
         <button class="close-btn" id="close-modal">✕</button>
       </div>
@@ -130,15 +130,25 @@
       <div class="modal-body">
         <div class="bus-stage-wrap">
           <div class="cam-modes">
-            <button class="cam-btn active" data-cam="exterior" data-i18n="cam_ext">360° Bus View</button>
+            <button class="cam-btn active" data-cam="exterior" data-i18n="cam_ext">Exterior</button>
             <button class="cam-btn" data-cam="cabin" data-i18n="cam_cabin">Inside Cabin</button>
-            <button class="cam-btn" data-cam="driver" data-i18n="cam_driver">Driver View</button>
-            <button class="cam-btn" id="auto-spin-btn">Auto-Spin: ON</button>
+            <button class="cam-btn" data-cam="driver" data-i18n="cam_driver">Driver Cockpit</button>
+            <button class="cam-btn" id="auto-spin-btn">Auto-Tour: ON</button>
           </div>
-          <canvas id="bus-3d-canvas"></canvas>
+          <div class="real-stage" id="real-stage">
+            <img id="stage-img" class="stage-img ken-burns" src="" alt="Real Bus Preview" />
+            <div class="stage-gradient"></div>
+            <button class="stage-nav prev" id="stage-prev" aria-label="Previous View">‹</button>
+            <button class="stage-nav next" id="stage-next" aria-label="Next View">›</button>
+            <div class="stage-overlay">
+              <div class="stage-bus-name" id="stage-bus-name">Volvo 9600 Multi-Axle AC</div>
+              <div class="stage-view-label" id="stage-view-label">Exterior View • Shyamoli Paribahan</div>
+            </div>
+          </div>
+          <div class="stage-thumbs" id="stage-thumbs"></div>
           <div class="stage-hint">
-            <span data-i18n="hint_drag">Drag to rotate 360°</span>
-            <span data-i18n="hint_tap">Tap any seat inside</span>
+            <span data-i18n="hint_drag">Swipe or tap thumbnails</span>
+            <span data-i18n="hint_tap">Select your seat on the right</span>
           </div>
         </div>
 
@@ -193,7 +203,6 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
