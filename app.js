@@ -496,6 +496,99 @@ let isDragging = false;
 let lastX = 0, lastY = 0;
 let animId = null;
 
+function createWheelMesh() {
+  const grp = new THREE.Group();
+  const tire = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.42, 0.28, 28),
+    new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 })
+  );
+  tire.rotation.x = Math.PI / 2;
+  grp.add(tire);
+
+  const rim = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.24, 0.295, 20),
+    new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.75, roughness: 0.25 })
+  );
+  rim.rotation.x = Math.PI / 2;
+  grp.add(rim);
+
+  const hub = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.08, 0.31, 16),
+    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3 })
+  );
+  hub.rotation.x = Math.PI / 2;
+  grp.add(hub);
+  return grp;
+}
+
+function createRealisticSeat(code) {
+  const group = new THREE.Group();
+
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.35 });
+  const fabricMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.65, metalness: 0.05 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+  const headrestMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
+
+  // Pedestal mount
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.14), frameMat);
+  leg.position.set(0, 0.12, 0);
+  group.add(leg);
+
+  // Seat base cushion
+  const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.44), fabricMat);
+  cushion.position.set(0.02, 0.27, 0);
+  group.add(cushion);
+
+  // Front thigh bolster
+  const bolster = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.44), fabricMat);
+  bolster.position.set(0.21, 0.275, 0);
+  group.add(bolster);
+
+  // Reclined backrest assembly
+  const backPivot = new THREE.Group();
+  backPivot.position.set(-0.16, 0.31, 0);
+  backPivot.rotation.z = 0.18;
+
+  const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.56, 0.42), fabricMat);
+  backrest.position.set(0, 0.28, 0);
+  backPivot.add(backrest);
+
+  // Side bolsters on backrest
+  [-0.19, 0.19].forEach(z => {
+    const sidePad = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.05), fabricMat);
+    sidePad.position.set(0.02, 0.26, z);
+    backPivot.add(sidePad);
+  });
+
+  // White/cream headrest pillow
+  const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.28), headrestMat);
+  headrest.position.set(0.02, 0.54, 0);
+  backPivot.add(headrest);
+
+  // Back shell (dark plastic)
+  const backShell = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.52, 0.40), trimMat);
+  backShell.position.set(-0.055, 0.27, 0);
+  backPivot.add(backShell);
+
+  group.add(backPivot);
+
+  // Left & Right Armrests
+  [-0.23, 0.23].forEach(z => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.045, 0.045), frameMat);
+    arm.position.set(0.01, 0.42, z);
+    group.add(arm);
+    const armPost = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.04), frameMat);
+    armPost.position.set(-0.12, 0.35, z);
+    group.add(armPost);
+  });
+
+  group.traverse(obj => {
+    if (obj.isMesh) obj.userData.seatCode = code;
+  });
+
+  return { group, fabricMat };
+}
+
 function initOrUpdate3DBus(accentHex) {
   const canvas = document.getElementById('bus-3d-canvas');
   const w = canvas.clientWidth || 520;
@@ -503,28 +596,40 @@ function initOrUpdate3DBus(accentHex) {
 
   if (!renderer) {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xe2e8f0);
+    scene.background = new THREE.Color(0xe8eef5);
 
-    camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-    camera.position.set(0, 2.3, 7.4);
+    camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+    camera.position.set(0, 2.2, 7.2);
 
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
+    if (THREE.ACESFilmicToneMapping) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+    }
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.1);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 1.15);
     scene.add(hemi);
 
-    const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.05);
     dir.position.set(5, 8, 6);
     scene.add(dir);
 
+    const fill = new THREE.DirectionalLight(0xe0f2fe, 0.5);
+    fill.position.set(-5, 4, -5);
+    scene.add(fill);
+
+    const cabinLight = new THREE.PointLight(0xfffbeb, 0.85, 8);
+    cabinLight.position.set(0, 2.2, 0);
+    scene.add(cabinLight);
+
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(6, 48),
-      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9 })
+      new THREE.CircleGeometry(6.5, 48),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.92 })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.95;
+    floor.position.y = -0.97;
     scene.add(floor);
 
     setupCanvasInput(canvas);
@@ -541,80 +646,157 @@ function initOrUpdate3DBus(accentHex) {
 
   // Chassis base
   const chassis = new THREE.Mesh(
-    new THREE.BoxGeometry(5.8, 0.25, 2.1),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+    new THREE.BoxGeometry(6.0, 0.22, 2.18),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
   );
-  chassis.position.y = -0.5;
+  chassis.position.y = -0.52;
   busGroup.add(chassis);
 
   // Lower body shell
   const lowerBody = new THREE.Mesh(
-    new THREE.BoxGeometry(5.8, 0.9, 2.1),
-    new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.35, metalness: 0.15 })
+    new THREE.BoxGeometry(6.0, 0.82, 2.18),
+    new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3, metalness: 0.18 })
   );
-  lowerBody.position.y = 0.05;
+  lowerBody.position.y = -0.02;
   busGroup.add(lowerBody);
 
-  // Glass cabin enclosure
-  const glass = new THREE.Mesh(
-    new THREE.BoxGeometry(5.65, 1.05, 2.02),
-    new THREE.MeshPhysicalMaterial({
-      color: 0xbae6fd,
-      transparent: true,
-      opacity: 0.28,
-      roughness: 0.1
-    })
-  );
-  glass.position.y = 1.0;
-  busGroup.add(glass);
-
-  // Roof (cutaway in cabin mode)
-  roofMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(5.78, 0.14, 2.1),
-    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
-  );
-  roofMesh.position.y = 1.56;
-  busGroup.add(roofMesh);
-
-  // Headlights
-  const lightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-  [-0.75, 0.75].forEach(z => {
-    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 0.32), lightMat);
-    hl.position.set(2.9, -0.15, z);
-    busGroup.add(hl);
+  // White racing stripe along sides
+  const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
+  [-1.095, 1.095].forEach(z => {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.10, 0.02), stripeMat);
+    stripe.position.set(0, 0.14, z);
+    busGroup.add(stripe);
   });
 
-  // Wheels
-  const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.26, 20);
-  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
-  [[-1.85, -1.02], [-1.85, 1.02], [1.85, -1.02], [1.85, 1.02]].forEach(([x, z]) => {
-    const wMesh = new THREE.Mesh(wheelGeo, wheelMat);
-    wMesh.rotation.x = Math.PI / 2;
+  // Interior Cabin Floor & Center Aisle Carpet
+  const cabinFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(5.75, 0.06, 2.02),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
+  );
+  cabinFloor.position.y = 0.40;
+  busGroup.add(cabinFloor);
+
+  const aisleCarpet = new THREE.Mesh(
+    new THREE.BoxGeometry(5.2, 0.07, 0.50),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+  );
+  aisleCarpet.position.set(-0.15, 0.405, 0);
+  busGroup.add(aisleCarpet);
+
+  // Subtle blue LED aisle strips
+  const ledMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  [-0.26, 0.26].forEach(z => {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.02, 0.025), ledMat);
+    strip.position.set(-0.15, 0.435, z);
+    busGroup.add(strip);
+  });
+
+  // Tinted Glass Cabin & Window Pillars
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x93c5fd,
+    transparent: true,
+    opacity: 0.22,
+    roughness: 0.08,
+    metalness: 0.05
+  });
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(5.86, 1.04, 2.08), glassMat);
+  glass.position.y = 0.96;
+  busGroup.add(glass);
+
+  // Side window pillars
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+  [-2.88, -1.92, -0.96, 0, 0.96, 1.92, 2.88].forEach(x => {
+    [-1.05, 1.05].forEach(z => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.06, 0.06), pillarMat);
+      pillar.position.set(x, 0.96, z);
+      busGroup.add(pillar);
+    });
+  });
+
+  // Roof (cutaway in cabin/driver mode)
+  roofMesh = new THREE.Group();
+  const roofShell = new THREE.Mesh(
+    new THREE.BoxGeometry(5.96, 0.14, 2.16),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+  );
+  roofShell.position.y = 1.54;
+  roofMesh.add(roofShell);
+
+  // AC Pod on roof
+  const acPod = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 0.14, 1.1),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+  );
+  acPod.position.set(-0.3, 1.66, 0);
+  roofMesh.add(acPod);
+  busGroup.add(roofMesh);
+
+  // Front grille, headlights & rear taillights
+  const grille = new THREE.Mesh(
+    new THREE.BoxGeometry(0.05, 0.35, 1.15),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 })
+  );
+  grille.position.set(3.0, -0.18, 0);
+  busGroup.add(grille);
+
+  const headMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+  const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+  [-0.78, 0.78].forEach(z => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.34), headMat);
+    hl.position.set(3.0, -0.15, z);
+    busGroup.add(hl);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.26), tailMat);
+    tl.position.set(-3.0, -0.05, z);
+    busGroup.add(tl);
+  });
+
+  // Side mirrors
+  [-1.18, 1.18].forEach(z => {
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.08), pillarMat);
+    mirror.position.set(2.92, 0.75, z);
+    busGroup.add(mirror);
+  });
+
+  // 4 Alloy Wheels
+  [[-1.92, -1.04], [-1.92, 1.04], [1.92, -1.04], [1.92, 1.04]].forEach(([x, z]) => {
+    const wMesh = createWheelMesh();
     wMesh.position.set(x, -0.55, z);
     busGroup.add(wMesh);
   });
 
-  // Steering wheel / Driver area
+  // Driver Dashboard + Steering Wheel + Driver Seat
   const dash = new THREE.Mesh(
-    new THREE.BoxGeometry(0.5, 0.55, 1.8),
-    new THREE.MeshStandardMaterial({ color: 0x334155 })
+    new THREE.BoxGeometry(0.48, 0.52, 1.88),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
   );
-  dash.position.set(2.45, 0.65, 0);
+  dash.position.set(2.58, 0.68, 0);
   busGroup.add(dash);
 
-  // 12 Lower seats inside cabin (interactive)
-  const seatGeo = new THREE.BoxGeometry(0.45, 0.45, 0.48);
+  const steering = new THREE.Mesh(
+    new THREE.TorusGeometry(0.17, 0.025, 10, 24),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+  );
+  steering.rotation.y = Math.PI / 2;
+  steering.rotation.x = 0.45;
+  steering.position.set(2.30, 0.94, 0.56);
+  busGroup.add(steering);
+
+  const driverSeat = createRealisticSeat('DRIVER');
+  driverSeat.fabricMat.color.setHex(0x334155);
+  driverSeat.group.position.set(1.96, 0.43, 0.56);
+  driverSeat.group.traverse(o => { if (o.isMesh) delete o.userData.seatCode; });
+  busGroup.add(driverSeat.group);
+
+  // 12 Realistic Reclining Passenger Seats (6 rows x 2 sides along center aisle)
   for (let i = 0; i < 12; i++) {
     const code = LOWER_SEATS[i];
     const row = Math.floor(i / 2);
-    const side = i % 2 === 0 ? -0.62 : 0.62;
-    const x = 1.65 - row * 0.72;
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
-    const seat = new THREE.Mesh(seatGeo, mat);
-    seat.position.set(x, 0.72, side);
-    seat.userData.seatCode = code;
-    busGroup.add(seat);
-    seatMeshes[code] = seat;
+    const side = i % 2 === 0 ? -0.64 : 0.64;
+    const x = 1.48 - row * 0.74;
+    const { group, fabricMat } = createRealisticSeat(code);
+    group.position.set(x, 0.43, side);
+    busGroup.add(group);
+    seatMeshes[code] = { group, fabricMat };
   }
 
   scene.add(busGroup);
@@ -624,13 +806,13 @@ function initOrUpdate3DBus(accentHex) {
 
 function sync3DSeatColors() {
   if (!activeBus) return;
-  Object.entries(seatMeshes).forEach(([code, mesh]) => {
+  Object.entries(seatMeshes).forEach(([code, obj]) => {
     if (activeBus.booked.includes(code)) {
-      mesh.material.color.setHex(0x94a3b8);
+      obj.fabricMat.color.setHex(0x94a3b8);
     } else if (selectedSeats.includes(code)) {
-      mesh.material.color.setHex(0x0f62fe);
+      obj.fabricMat.color.setHex(0x2563eb);
     } else {
-      mesh.material.color.setHex(0x22c55e);
+      obj.fabricMat.color.setHex(0x10b981);
     }
   });
 }
@@ -640,19 +822,20 @@ function setCameraMode(mode) {
   if (!roofMesh) return;
   if (mode === 'exterior') {
     roofMesh.visible = true;
-    camTargetPos = { x: 0, y: 2.3, z: 7.4 };
-    targetRotX = 0.16;
+    camTargetPos = { x: 0, y: 2.2, z: 7.2 };
+    targetRotX = 0.14;
   } else if (mode === 'cabin') {
     roofMesh.visible = false;
-    camTargetPos = { x: 0, y: 4.5, z: 4.6 };
-    targetRotX = 0.35;
+    camTargetPos = { x: 0, y: 4.1, z: 4.2 };
+    targetRotX = 0.28;
+    targetRotY = -0.35;
     autoSpin = false;
     autoSpinBtn.textContent = t('spin_off');
   } else if (mode === 'driver') {
     roofMesh.visible = false;
-    camTargetPos = { x: 4.3, y: 1.5, z: 2.8 };
-    targetRotY = -1.1;
-    targetRotX = 0.12;
+    camTargetPos = { x: 4.1, y: 1.85, z: 2.1 };
+    targetRotY = -1.25;
+    targetRotX = 0.08;
     autoSpin = false;
     autoSpinBtn.textContent = t('spin_off');
   }
@@ -699,9 +882,10 @@ function setupCanvasInput(canvas) {
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(Object.values(seatMeshes));
-      if (hits.length > 0) {
-        window.toggleSeat(hits[0].object.userData.seatCode);
+      const hits = raycaster.intersectObjects(busGroup.children, true);
+      const seatHit = hits.find(h => h.object && h.object.userData && h.object.userData.seatCode);
+      if (seatHit) {
+        window.toggleSeat(seatHit.object.userData.seatCode);
       }
     }
   });
@@ -710,7 +894,7 @@ function setupCanvasInput(canvas) {
 function animate3D() {
   animId = requestAnimationFrame(animate3D);
   if (!busGroup || !renderer) return;
-  if (autoSpin && !isDragging) targetRotY += 0.006;
+  if (autoSpin && !isDragging) targetRotY += 0.005;
   currentRotY += (targetRotY - currentRotY) * 0.1;
   currentRotX += (targetRotX - currentRotX) * 0.1;
   busGroup.rotation.y = currentRotY;
@@ -719,7 +903,7 @@ function animate3D() {
   camera.position.x += (camTargetPos.x - camera.position.x) * 0.08;
   camera.position.y += (camTargetPos.y - camera.position.y) * 0.08;
   camera.position.z += (camTargetPos.z - camera.position.z) * 0.08;
-  camera.lookAt(0, 0.3, 0);
+  camera.lookAt(0, 0.35, 0);
 
   renderer.render(scene, camera);
 }
