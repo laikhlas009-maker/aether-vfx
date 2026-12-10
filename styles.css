@@ -957,3 +957,76 @@ body {
     height: 54px;
   }
 }
+
+/* True 360 Panorama & Turntable */
+.real-stage {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.real-stage:active {
+  cursor: grabbing;
+}
+.pano-viewer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  z-index: 1;
+  background-color: #060913;
+  background-repeat: repeat-x;
+  background-size: auto 130%;
+  background-position: 0px 50%;
+  will-change: background-position, transform;
+}
+.pano-viewer.active {
+  display: block;
+}
+.ext-turntable {
+  position: absolute;
+  inset: 0;
+  display: none;
+  z-index: 1;
+  background: #060913;
+}
+.ext-turntable.active {
+  display: block;
+}
+.ext-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.stage-360-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(6, 9, 19, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #38bdf8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.stage-gradient {
+  z-index: 3;
+  pointer-events: none;
+}
+.stage-overlay {
+  z-index: 4;
+  pointer-events: none;
+}
+.stage-nav {
+  z-index: 5;
+}
