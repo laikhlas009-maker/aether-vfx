@@ -3,68 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AETHER TRANSIT // 360° BUS BOOKING</title>
+  <title>Aether Bus // Easy 360° Bus Booking</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="preloader">
-    <div class="boot-logo">AETHER TRANSIT</div>
-    <div class="boot-bar-wrap"><div class="boot-bar" id="boot-bar"></div></div>
-    <div class="boot-status" id="boot-status">LOADING 360° COACH ENGINE... 0%</div>
-  </div>
-
-  <canvas id="webgl-canvas"></canvas>
-  <div class="hud-overlay"></div>
-
   <div class="shell">
     <header class="topbar">
       <a href="#" class="brand">
-        <div class="brand-dot"></div>
+        <div class="brand-icon">🚌</div>
         <div>
-          <div class="brand-name">AETHER TRANSIT</div>
-          <div class="brand-sub">360° INTERACTIVE BUS BOOKING</div>
+          <div class="brand-name">AETHER BUS</div>
+          <div class="brand-sub" data-i18n="brand_sub">Easy 360° Bus Booking</div>
         </div>
       </a>
-      <nav class="nav-links">
-        <a href="#fleet">Available Buses</a>
-        <a href="#telemetry">Live Telemetry</a>
-        <a href="#kernel">Graphics</a>
-      </nav>
-      <button class="sound-btn" id="sound-toggle">SOUND: OFF</button>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="bn">বাংলা</button>
+        <button class="lang-btn" data-lang="hi">हिन्दी</button>
+      </div>
     </header>
 
     <section class="hero">
-      <div>
-        <div class="eyebrow">● EASY BOOKING // 360° CABIN PREVIEW</div>
-        <h1>Travel Smarter. <span>Inspect Every Seat</span> in 3D.</h1>
-        <p>Pick your route, spin the real 3D bus 360 degrees, step inside the cabin to check legroom and interior objects, and tap your exact seat.</p>
+      <div class="hero-copy">
+        <div class="eyebrow" data-i18n="eyebrow">● LIVE SEAT AVAILABILITY &amp; 3D PREVIEW</div>
+        <h1 data-i18n="hero_title">Book Your Bus Seat Easily. Preview in 3D.</h1>
+        <p data-i18n="hero_desc">Choose your route, rotate the bus 360° to check the outside and inside cabin, and pick your exact seat in seconds.</p>
 
         <div class="steps-bar">
-          <div class="step-pill"><b>01</b> Pick Route</div>
-          <div class="step-pill"><b>02</b> Spin Bus 360°</div>
-          <div class="step-pill"><b>03</b> View Cabin &amp; Seats</div>
-          <div class="step-pill"><b>04</b> Instant E-Pass</div>
+          <div class="step-pill"><b>1</b> <span data-i18n="step1">Pick Route</span></div>
+          <div class="step-pill"><b>2</b> <span data-i18n="step2">View 3D Bus</span></div>
+          <div class="step-pill"><b>3</b> <span data-i18n="step3">Select Seat</span></div>
+          <div class="step-pill"><b>4</b> <span data-i18n="step4">Get E-Ticket</span></div>
         </div>
 
         <div class="quick-routes">
-          <span class="quick-label">Popular:</span>
+          <span class="quick-label" data-i18n="popular">Popular:</span>
           <button class="quick-chip" data-from="Kolkata" data-to="Bhubaneswar">Kolkata → Bhubaneswar</button>
           <button class="quick-chip" data-from="Bhadrak" data-to="Kolkata">Bhadrak → Kolkata</button>
           <button class="quick-chip" data-from="Bangalore" data-to="Hyderabad">Bangalore → Hyderabad</button>
         </div>
       </div>
 
-      <div class="search-deck">
+      <div class="search-card">
         <div class="deck-header">
-          <span>Where are you heading?</span>
-          <span class="deck-badge">LIVE SEATS</span>
+          <span data-i18n="search_heading">Search Buses</span>
+          <span class="deck-badge" data-i18n="live_badge">LIVE SEATS</span>
         </div>
         <div class="route-grid">
           <div class="field">
-            <label>From City</label>
+            <label data-i18n="from_label">From City</label>
             <select id="from-city">
               <option value="Kolkata">Kolkata</option>
               <option value="Bhadrak">Bhadrak</option>
@@ -78,12 +68,12 @@
           </div>
           <button class="swap-btn" id="swap-btn" title="Swap Cities">⇄</button>
           <div class="field">
-            <label>To City</label>
+            <label data-i18n="to_label">To City</label>
             <select id="to-city">
               <option value="Bhubaneswar">Bhubaneswar</option>
               <option value="Kolkata">Kolkata</option>
               <option value="Bhadrak">Bhadrak</option>
-              <option value="Cuttack">Cuttack</option>
+              <option value="Balasore">Balasore</option>
               <option value="Hyderabad">Hyderabad</option>
               <option value="Bangalore">Bangalore</option>
               <option value="Mumbai">Mumbai</option>
@@ -93,162 +83,117 @@
         </div>
         <div class="meta-grid">
           <div class="field">
-            <label>Journey Date</label>
+            <label data-i18n="date_label">Journey Date</label>
             <input type="date" id="travel-date" />
           </div>
           <div class="field">
-            <label>Coach Type</label>
+            <label data-i18n="bus_type_label">Bus Type</label>
             <select id="coach-filter">
-              <option value="ALL">All Coaches</option>
-              <option value="QUANTUM VIP">Quantum VIP</option>
-              <option value="AETHER SLEEPER">Aether Sleeper</option>
-              <option value="HYPER DECK">Double Decker</option>
+              <option value="ALL" data-i18n="opt_all">All Buses</option>
+              <option value="AC Seater" data-i18n="opt_seater">AC Seater</option>
+              <option value="AC Sleeper" data-i18n="opt_sleeper">AC Sleeper</option>
+              <option value="Volvo Multi-Axle" data-i18n="opt_volvo">Volvo Multi-Axle</option>
             </select>
           </div>
         </div>
-        <button class="cta-btn" id="scan-btn">FIND BUSES &amp; 360° VIEW →</button>
+        <button class="search-btn" id="search-btn" data-i18n="search_btn">SEARCH BUSES →</button>
       </div>
     </section>
 
-    <div class="sec-head" id="fleet">
-      <div>
-        <div class="sec-tag">// SELECT A COACH TO INSPECT IN 360°</div>
-        <h2 id="route-title">KOLKATA → BHUBANESWAR</h2>
+    <section class="section" id="fleet">
+      <div class="section-head">
+        <div>
+          <h2 id="fleet-heading">Kolkata → Bhubaneswar</h2>
+        </div>
+        <div class="route-summary" id="route-summary">4 Buses Available</div>
       </div>
-      <div class="sec-tag" id="fleet-count">4 BUSES AVAILABLE</div>
-    </div>
-
-    <section class="fleet-grid" id="fleet-grid"></section>
-
-    <div class="sec-head" id="telemetry">
-      <div>
-        <div class="sec-tag">// LIVE DIAGNOSTICS</div>
-        <h2>CORRIDOR TELEMETRY &amp; GRAPHICS</h2>
-      </div>
-      <div class="sec-tag">60 FPS WEBGL</div>
-    </div>
-
-    <section class="telemetry-grid" id="kernel">
-      <div class="panel-box">
-        <canvas class="scope-canvas" id="scope-canvas"></canvas>
-        <div class="telemetry-metrics">
-          <div class="t-metric"><span>TURBINE RPM</span><strong id="m-rpm">14,240</strong></div>
-          <div class="t-metric"><span>CABIN CLIMATE</span><strong>20.5°C</strong></div>
-          <div class="t-metric"><span>AERO DRAG</span><strong>0.21 Cd</strong></div>
-        </div>
-      </div>
-
-      <div class="panel-box">
-        <div class="slider-row">
-          <div class="slider-head"><span>HIGHWAY SPEED</span><span id="val-warp">1.4x</span></div>
-          <input type="range" id="ctrl-warp" min="0.3" max="4.0" step="0.1" value="1.4" />
-        </div>
-        <div class="slider-row">
-          <div class="slider-head"><span>BLOOM GLOW</span><span id="val-bloom">1.10</span></div>
-          <input type="range" id="ctrl-bloom" min="0.2" max="2.5" step="0.05" value="1.10" />
-        </div>
-        <div class="slider-row">
-          <div class="slider-head"><span>CHROMATIC SHIFT</span><span id="val-chroma">0.0020</span></div>
-          <input type="range" id="ctrl-chroma" min="0" max="0.008" step="0.0002" value="0.0020" />
-        </div>
-        <div class="slider-row">
-          <div class="slider-head"><span>PARTICLES</span><span id="val-density">100%</span></div>
-          <input type="range" id="ctrl-density" min="20" max="100" step="5" value="100" />
-        </div>
-      </div>
+      <div class="bus-list" id="bus-list"></div>
     </section>
+
+    <footer class="footer">
+      <span data-i18n="footer_left">AETHER BUS • SAFE &amp; VERIFIED COACHES</span>
+      <span data-i18n="footer_right">24/7 LIVE SUPPORT</span>
+    </footer>
   </div>
 
-  <!-- 360° Bus Inspector & Seat Selection Modal -->
+  <!-- 3D BUS & SEAT BOOKING MODAL -->
   <div class="modal-backdrop" id="seat-modal">
-    <div class="modal-box">
+    <div class="modal">
       <div class="modal-head">
         <div>
-          <div class="sec-tag" id="modal-route">KOLKATA → BHUBANESWAR</div>
-          <h3 id="modal-coach" style="font-family:'Syne',sans-serif;font-size:1.3rem;">VOLVO 9600X HYPERLINER</h3>
+          <div class="modal-route" id="modal-route">Kolkata → Bhubaneswar</div>
+          <h3 id="modal-bus-name">Volvo 9600 AC</h3>
         </div>
         <button class="close-btn" id="close-modal">✕</button>
       </div>
 
-      <div class="inspector-layout" id="booking-view">
-        <!-- Left: 360° Interactive 3D Coach + Interior Cabin + Seat Grid -->
-        <div>
-          <div class="viewport-wrap">
-            <canvas id="coach-3d-canvas"></canvas>
-            <div class="cam-controls">
-              <div class="cam-group">
-                <button class="cam-btn active" data-cam="EXTERIOR">360° EXTERIOR</button>
-                <button class="cam-btn" data-cam="INTERIOR">CABIN &amp; SEATS</button>
-                <button class="cam-btn" data-cam="COCKPIT">DRIVER COCKPIT</button>
-              </div>
-              <div class="cam-group">
-                <button class="cam-btn active" id="auto-spin-btn">AUTO-SPIN: ON</button>
-              </div>
-            </div>
-            <div class="viewport-hint">
-              <span>DRAG TO ROTATE 360° • SCROLL TO ZOOM</span>
-              <span id="cam-status">TAP ANY 3D SEAT INSIDE CABIN</span>
-            </div>
+      <div class="modal-body">
+        <div class="bus-stage-wrap">
+          <div class="cam-modes">
+            <button class="cam-btn active" data-cam="exterior" data-i18n="cam_ext">360° Bus View</button>
+            <button class="cam-btn" data-cam="cabin" data-i18n="cam_cabin">Inside Cabin</button>
+            <button class="cam-btn" data-cam="driver" data-i18n="cam_driver">Driver View</button>
+            <button class="cam-btn" id="auto-spin-btn">Auto-Spin: ON</button>
           </div>
-
-          <div class="deck-tabs">
-            <button class="deck-tab active" data-deck="LOWER">LOWER DECK</button>
-            <button class="deck-tab" data-deck="UPPER">UPPER DECK</button>
-          </div>
-          <div class="bus-chassis">
-            <div class="seat-grid" id="seat-grid"></div>
-          </div>
-          <div class="legend">
-            <span>■ CYAN: AVAILABLE</span>
-            <span style="color:var(--emerald)">■ GREEN: SELECTED</span>
-            <span style="color:var(--rose)">■ RED: BOOKED</span>
+          <canvas id="bus-3d-canvas"></canvas>
+          <div class="stage-hint">
+            <span data-i18n="hint_drag">Drag to rotate 360°</span>
+            <span data-i18n="hint_tap">Tap any seat inside</span>
           </div>
         </div>
 
-        <!-- Right: Passenger & Fare Summary -->
-        <div class="summary-box">
-          <div class="field">
-            <label>Boarding Point</label>
-            <select id="boarding-pt"></select>
+        <div class="booking-panel">
+          <div class="deck-tabs">
+            <button class="deck-tab active" data-deck="lower" data-i18n="lower_deck">Lower Deck</button>
+            <button class="deck-tab" data-deck="upper" data-i18n="upper_deck">Upper Deck</button>
           </div>
+
+          <div class="seat-grid" id="seat-grid"></div>
+
+          <div class="legend">
+            <span><i class="lg-avail"></i> <span data-i18n="lg_avail">Available</span></span>
+            <span><i class="lg-sel"></i> <span data-i18n="lg_sel">Selected</span></span>
+            <span><i class="lg-booked"></i> <span data-i18n="lg_booked">Booked</span></span>
+          </div>
+
           <div class="field">
-            <label>Passenger Name</label>
+            <label data-i18n="boarding_label">Boarding Point</label>
+            <select id="boarding-point"></select>
+          </div>
+
+          <div class="field">
+            <label data-i18n="pax_label">Passenger Name</label>
             <input type="text" id="pax-name" placeholder="e.g. Rohit Kumar" />
           </div>
+
           <div class="field">
-            <label>Mobile Number (WhatsApp E-Ticket)</label>
-            <input type="tel" id="pax-phone" placeholder="+91 70748 55686" />
+            <label data-i18n="phone_label">Mobile Number (WhatsApp Ticket)</label>
+            <input type="tel" id="pax-phone" value="+91 70748 55686" />
           </div>
+
           <div class="fare-box">
-            <div class="fare-line"><span>SELECTED SEATS</span><span id="sel-seats-txt">NONE</span></div>
-            <div class="fare-line"><span>BASE FARE</span><span id="base-fare-txt">₹0</span></div>
-            <div class="fare-line"><span>GST (5%)</span><span id="gst-txt">₹0</span></div>
-            <div class="fare-total"><span>TOTAL PAYABLE</span><span id="total-fare-txt">₹0</span></div>
+            <div class="fare-row"><span data-i18n="fare_seats">Selected Seats</span><strong id="sel-seats-text">None</strong></div>
+            <div class="fare-row"><span data-i18n="fare_base">Base Fare</span><span id="base-fare-text">₹0</span></div>
+            <div class="fare-row"><span data-i18n="fare_gst">GST (5%)</span><span id="gst-text">₹0</span></div>
+            <div class="fare-row total"><span data-i18n="fare_total">Total Payable</span><strong id="total-fare-text">₹0</strong></div>
           </div>
-          <button class="cta-btn" id="confirm-booking">CONFIRM &amp; GET E-TICKET →</button>
+
+          <button class="confirm-btn" id="book-btn" disabled data-i18n="select_seat_btn">Select a Seat to Continue</button>
         </div>
       </div>
 
-      <div class="ticket-card" id="ticket-view">
-        <div class="sec-tag" style="color:var(--emerald);">● BOOKING CONFIRMED</div>
-        <h3 style="font-family:'Syne',sans-serif;font-size:1.5rem;margin:8px 0;" id="tkt-pnr">PNR: AETH-9042X</h3>
-        <p style="color:var(--muted);font-size:0.9rem;" id="tkt-details"></p>
-        <canvas id="qr-canvas" width="150" height="150"></canvas>
-        <p style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--cyan);margin-bottom:16px;" id="tkt-pax"></p>
-        <button class="select-btn" id="book-another">BOOK ANOTHER SEAT</button>
+      <div class="ticket-view" id="ticket-view">
+        <div class="ticket-badge" data-i18n="ticket_confirmed">● BOOKING CONFIRMED</div>
+        <h3 id="ticket-pnr">PNR: AETH-8824X</h3>
+        <p id="ticket-meta" class="ticket-meta"></p>
+        <div class="qr-box"><canvas id="qr-canvas" width="140" height="140"></canvas></div>
+        <div id="ticket-pax" class="ticket-pax"></div>
+        <button class="search-btn reset-btn" id="new-booking-btn" data-i18n="book_another">Book Another Seat</button>
       </div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

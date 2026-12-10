@@ -1,683 +1,728 @@
-// 1. BOOT PRELOADER
-    (function runPreloader() {
-      const bar = document.getElementById('boot-bar');
-      const status = document.getElementById('boot-status');
-      const pre = document.getElementById('preloader');
-      let p = 0;
-      const iv = setInterval(() => {
-        p += 18;
-        if (p >= 100) {
-          bar.style.width = '100%';
-          status.textContent = 'READY // 100%';
-          clearInterval(iv);
-          setTimeout(() => pre.classList.add('done'), 220);
-        } else {
-          bar.style.width = p + '%';
-          status.textContent = 'LOADING 360° COACH ENGINE... ' + p + '%';
-        }
-      }, 55);
-    })();
+const I18N = {
+  en: {
+    brand_sub: 'Easy 360° Bus Booking',
+    eyebrow: '● LIVE SEAT AVAILABILITY & 3D PREVIEW',
+    hero_title: 'Book Your Bus Seat Easily. Preview in 3D.',
+    hero_desc: 'Choose your route, rotate the bus 360° to check the outside and inside cabin, and pick your exact seat in seconds.',
+    step1: 'Pick Route',
+    step2: 'View 3D Bus',
+    step3: 'Select Seat',
+    step4: 'Get E-Ticket',
+    popular: 'Popular:',
+    search_heading: 'Search Buses',
+    live_badge: 'LIVE SEATS',
+    from_label: 'From City',
+    to_label: 'To City',
+    date_label: 'Journey Date',
+    bus_type_label: 'Bus Type',
+    opt_all: 'All Buses',
+    opt_seater: 'AC Seater',
+    opt_sleeper: 'AC Sleeper',
+    opt_volvo: 'Volvo Multi-Axle',
+    search_btn: 'SEARCH BUSES →',
+    footer_left: 'AETHER BUS • SAFE & VERIFIED COACHES',
+    footer_right: '24/7 LIVE SUPPORT',
+    cam_ext: '360° Bus View',
+    cam_cabin: 'Inside Cabin',
+    cam_driver: 'Driver View',
+    hint_drag: 'Drag to rotate 360°',
+    hint_tap: 'Tap any seat inside',
+    lower_deck: 'Lower Deck',
+    upper_deck: 'Upper Deck',
+    lg_avail: 'Available',
+    lg_sel: 'Selected',
+    lg_booked: 'Booked',
+    boarding_label: 'Boarding Point',
+    pax_label: 'Passenger Name',
+    phone_label: 'Mobile Number (WhatsApp Ticket)',
+    fare_seats: 'Selected Seats',
+    fare_base: 'Base Fare',
+    fare_gst: 'GST (5%)',
+    fare_total: 'Total Payable',
+    select_seat_btn: 'Select a Seat to Continue',
+    confirm_btn: 'Confirm & Get E-Ticket',
+    ticket_confirmed: '● BOOKING CONFIRMED',
+    book_another: 'Book Another Seat',
+    buses_avail: 'Buses Available',
+    seats_left: 'seats left',
+    select_seats_cta: 'View 3D & Book',
+    spin_on: 'Auto-Spin: ON',
+    spin_off: 'Auto-Spin: OFF',
+    none: 'None',
+    pax_placeholder: 'e.g. Rohit Kumar'
+  },
+  bn: {
+    brand_sub: 'সহজ ৩৬০° বাস বুকিং',
+    eyebrow: '● লাইভ সিট ও ৩ডি প্রিভিউ',
+    hero_title: 'সহজেই বাসের সিট বুক করুন। ৩ডি-তে দেখে নিন।',
+    hero_desc: 'আপনার রুট বেছে নিন, ৩৬০° ঘুরিয়ে বাসের বাইরে ও ভেতরের কেবিন দেখুন এবং কয়েক সেকেন্ডেই পছন্দের সিট বুক করুন।',
+    step1: 'রুট বাছুন',
+    step2: '৩ডি বাস দেখুন',
+    step3: 'সিট বাছুন',
+    step4: 'ই-টিকিট পান',
+    popular: 'জনপ্রিয়:',
+    search_heading: 'বাস খুঁজুন',
+    live_badge: 'লাইভ সিট',
+    from_label: 'কোথা থেকে',
+    to_label: 'কোথায় যাবেন',
+    date_label: 'যাত্রার তারিখ',
+    bus_type_label: 'বাসের ধরন',
+    opt_all: 'সব বাস',
+    opt_seater: 'এসি সিটার',
+    opt_sleeper: 'এসি স্লিপার',
+    opt_volvo: 'ভলভো মাল্টি-অ্যাক্সেল',
+    search_btn: 'বাস খুঁজুন →',
+    footer_left: 'এথার বাস • নিরাপদ ও ভেরিফায়েড কোচ',
+    footer_right: '২৪/৭ লাইভ সাপোর্ট',
+    cam_ext: '৩৬০° বাস ভিউ',
+    cam_cabin: 'ভেতরের কেবিন',
+    cam_driver: 'ড্রাইভার ভিউ',
+    hint_drag: '৩৬০° ঘোরাতে ড্র্যাগ করুন',
+    hint_tap: 'ভেতরের সিটে ট্যাপ করুন',
+    lower_deck: 'নিচের ডেক',
+    upper_deck: 'উপরের ডেক',
+    lg_avail: 'খালি আছে',
+    lg_sel: 'সিলেক্ট করা',
+    lg_booked: 'বুক হয়ে গেছে',
+    boarding_label: 'বোর্ডিং পয়েন্ট',
+    pax_label: 'যাত্রীর নাম',
+    phone_label: 'মোবাইল নম্বর (হোয়াটসঅ্যাপ টিকিট)',
+    fare_seats: 'বাছাই করা সিট',
+    fare_base: 'মূল ভাড়া',
+    fare_gst: 'জিএসটি (৫%)',
+    fare_total: 'মোট ভাড়া',
+    select_seat_btn: 'এগিয়ে যেতে সিট বাছুন',
+    confirm_btn: 'কনফার্ম করুন ও ই-টিকিট নিন',
+    ticket_confirmed: '● বুকিং কনফার্ম হয়েছে',
+    book_another: 'আরেকটি সিট বুক করুন',
+    buses_avail: 'টি বাস পাওয়া গেছে',
+    seats_left: 'টি সিট বাকি',
+    select_seats_cta: '৩ডি দেখুন ও বুক করুন',
+    spin_on: 'অটো-স্পিন: চালু',
+    spin_off: 'অটো-স্পিন: বন্ধ',
+    none: 'কোনোটিই নয়',
+    pax_placeholder: 'যেমন: রোহিত কুমার'
+  },
+  hi: {
+    brand_sub: 'आसान 360° बस बुकिंग',
+    eyebrow: '● लाइव सीट उपलब्धता और 3D प्रीव्यू',
+    hero_title: 'आसानी से बस सीट बुक करें। 3D में देखें।',
+    hero_desc: 'अपना रूट चुनें, 360° घुमाकर बस का बाहर और अंदर का केबिन देखें, और कुछ ही सेकंड में अपनी पसंदीदा सीट बुक करें।',
+    step1: 'रूट चुनें',
+    step2: '3D बस देखें',
+    step3: 'सीट चुनें',
+    step4: 'ई-टिकट पाएं',
+    popular: 'लोकप्रिय:',
+    search_heading: 'बस खोजें',
+    live_badge: 'लाइव सीटें',
+    from_label: 'कहाँ से',
+    to_label: 'कहाँ तक',
+    date_label: 'यात्रा की तारीख',
+    bus_type_label: 'बस का प्रकार',
+    opt_all: 'सभी बसें',
+    opt_seater: 'एसी सीटर',
+    opt_sleeper: 'एसी स्लीपर',
+    opt_volvo: 'वोल्वो मल्टी-एक्सल',
+    search_btn: 'बस खोजें →',
+    footer_left: 'एथर बस • सुरक्षित और वेरिफाइड कोच',
+    footer_right: '24/7 लाइव सपोर्ट',
+    cam_ext: '360° बस व्यू',
+    cam_cabin: 'अंदर का केबिन',
+    cam_driver: 'ड्राइवर व्यू',
+    hint_drag: '360° घुमाने के लिए ड्रैग करें',
+    hint_tap: 'अंदर किसी भी सीट पर टैप करें',
+    lower_deck: 'लोअर डेक',
+    upper_deck: 'अपर डेक',
+    lg_avail: 'उपलब्ध',
+    lg_sel: 'चयनित',
+    lg_booked: 'बुक हो चुकी',
+    boarding_label: 'बोर्डिंग पॉइंट',
+    pax_label: 'यात्री का नाम',
+    phone_label: 'मोबाइल नंबर (व्हाट्सऐप टिकट)',
+    fare_seats: 'चुनी गई सीटें',
+    fare_base: 'बेस किराया',
+    fare_gst: 'जीएसटी (5%)',
+    fare_total: 'कुल देय राशि',
+    select_seat_btn: 'आगे बढ़ने के लिए सीट चुनें',
+    confirm_btn: 'कन्फर्म करें और ई-टिकट पाएं',
+    ticket_confirmed: '● बुकिंग कन्फर्म हो गई',
+    book_another: 'दूसरी सीट बुक करें',
+    buses_avail: 'बसें उपलब्ध हैं',
+    seats_left: 'सीटें बाकी',
+    select_seats_cta: '3D देखें और बुक करें',
+    spin_on: 'ऑटो-स्पिन: चालू',
+    spin_off: 'ऑटो-स्पिन: बंद',
+    none: 'कोई नहीं',
+    pax_placeholder: 'जैसे: रोहित कुमार'
+  }
+};
 
-    // 2. WEBAUDIO SYNTH
-    let audioCtx = null, soundOn = false, droneGain = null;
-    const soundBtn = document.getElementById('sound-toggle');
-    function playTone(freq, dur = 0.08, type = 'sine', vol = 0.07) {
-      if (!soundOn || !audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      g.gain.setValueAtTime(vol, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + dur);
+const BUSES = [
+  {
+    id: 'volvo-9600',
+    name: 'Volvo 9600 Multi-Axle AC',
+    operator: 'Shyamoli Paribahan • 4.8 ★',
+    type: 'Volvo Multi-Axle',
+    dep: '21:30',
+    arr: '05:45',
+    dur: '8h 15m',
+    price: 1250,
+    color: 0x0f62fe,
+    tags: ['AC Sleeper / Seater', 'Live GPS', 'Charging Port', 'Water Bottle'],
+    booked: ['L2', 'L5', 'L6', 'L11', 'U3', 'U8']
+  },
+  {
+    id: 'scania-metro',
+    name: 'Scania Metrolink AC Sleeper',
+    operator: 'Royal Cruiser • 4.7 ★',
+    type: 'AC Sleeper',
+    dep: '22:15',
+    arr: '06:20',
+    dur: '8h 05m',
+    price: 1120,
+    color: 0x0d9488,
+    tags: ['2+1 Sleeper', 'Blanket & Pillow', 'Reading Light'],
+    booked: ['L1', 'L4', 'L9', 'U2', 'U5', 'U10']
+  },
+  {
+    id: 'bharatbenz-glider',
+    name: 'BharatBenz Glider AC Seater',
+    operator: 'GreenLine Express • 4.6 ★',
+    type: 'AC Seater',
+    dep: '07:00',
+    arr: '14:30',
+    dur: '7h 30m',
+    price: 780,
+    color: 0xd97706,
+    tags: ['Pushback Seats', 'Wi-Fi', 'CCTV'],
+    booked: ['L3', 'L7', 'L12', 'U1', 'U6']
+  },
+  {
+    id: 'mercedes-lux',
+    name: 'Mercedes-Benz Luxury Coach',
+    operator: 'Aether Premium • 4.9 ★',
+    type: 'Volvo Multi-Axle',
+    dep: '23:00',
+    arr: '06:45',
+    dur: '7h 45m',
+    price: 1450,
+    color: 0x334155,
+    tags: ['Ultra Quiet', 'Leg Rest', 'USB-C Fast Charge'],
+    booked: ['L2', 'L8', 'U4', 'U7']
+  }
+];
+
+const BOARDING_BY_CITY = {
+  Kolkata: ['Esplanade Bus Stand (21:15)', 'Santragachi Junction (21:45)', 'Kona Expressway (22:00)'],
+  Bhadrak: ['Bhadrak Bypass NH-16 (22:30)', 'Charampa Bazar (22:45)'],
+  Bhubaneswar: ['Baramunda ISBT (21:00)', 'Vani Vihar Square (21:20)', 'Master Canteen (21:35)'],
+  Balasore: ['Balasore Station Chhak (21:40)', 'FM Golai NH-16 (21:55)'],
+  Bangalore: ['Majestic Bus Stand (21:00)', 'Madiwala (21:30)', 'Electronic City (21:50)'],
+  Hyderabad: ['MGBS Bus Stand (21:15)', 'LB Nagar (21:40)', 'Gachibowli (22:00)'],
+  Delhi: ['Kashmere Gate ISBT (21:00)', 'Anand Vihar (21:35)'],
+  Mumbai: ['Dadar East (21:00)', 'Sion Circle (21:20)', 'Vashi Plaza (21:45)']
+};
+
+const LOWER_SEATS = ['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12'];
+const UPPER_SEATS = ['U1','U2','U3','U4','U5','U6','U7','U8','U9','U10','U11','U12'];
+
+let currentLang = 'en';
+let activeBus = null;
+let activeDeck = 'lower';
+let selectedSeats = [];
+let autoSpin = true;
+let camMode = 'exterior';
+
+// DOM refs
+const fromCityEl = document.getElementById('from-city');
+const toCityEl = document.getElementById('to-city');
+const travelDateEl = document.getElementById('travel-date');
+const coachFilterEl = document.getElementById('coach-filter');
+const busListEl = document.getElementById('bus-list');
+const fleetHeadingEl = document.getElementById('fleet-heading');
+const routeSummaryEl = document.getElementById('route-summary');
+
+const modalEl = document.getElementById('seat-modal');
+const modalRouteEl = document.getElementById('modal-route');
+const modalBusNameEl = document.getElementById('modal-bus-name');
+const seatGridEl = document.getElementById('seat-grid');
+const boardingEl = document.getElementById('boarding-point');
+const paxNameEl = document.getElementById('pax-name');
+const paxPhoneEl = document.getElementById('pax-phone');
+const selSeatsTextEl = document.getElementById('sel-seats-text');
+const baseFareTextEl = document.getElementById('base-fare-text');
+const gstTextEl = document.getElementById('gst-text');
+const totalFareTextEl = document.getElementById('total-fare-text');
+const bookBtn = document.getElementById('book-btn');
+const autoSpinBtn = document.getElementById('auto-spin-btn');
+const ticketViewEl = document.getElementById('ticket-view');
+const modalBodyEl = document.querySelector('.modal-body');
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+}
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (I18N[lang] && I18N[lang][key]) {
+      el.textContent = I18N[lang][key];
     }
-    soundBtn.addEventListener('click', () => {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        droneGain = audioCtx.createGain();
-        osc.type = 'sawtooth'; osc.frequency.value = 54;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass'; filter.frequency.value = 150;
-        droneGain.gain.value = 0;
-        osc.connect(filter); filter.connect(droneGain); droneGain.connect(audioCtx.destination);
-        osc.start();
-      }
-      soundOn = !soundOn;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      droneGain.gain.setTargetAtTime(soundOn ? 0.03 : 0, audioCtx.currentTime, 0.15);
-      soundBtn.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
-      soundBtn.classList.toggle('active', soundOn);
-      if (soundOn) playTone(520, 0.1, 'triangle');
-    });
+  });
+  paxNameEl.placeholder = t('pax_placeholder');
+  autoSpinBtn.textContent = autoSpin ? t('spin_on') : t('spin_off');
+  renderBuses();
+  updateFareBox();
+}
 
-    // 3. BACKGROUND WEBGL HIGHWAY SCENE
-    const bgCanvas = document.getElementById('webgl-canvas');
-    const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, antialias: true, powerPreference: 'high-performance' });
-    bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    bgRenderer.setSize(window.innerWidth, window.innerHeight);
+function initDate() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  travelDateEl.value = d.toISOString().slice(0, 10);
+}
 
-    const bgScene = new THREE.Scene();
-    bgScene.fog = new THREE.FogExp2(0x03060c, 0.025);
-    const bgCam = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 180);
-    bgCam.position.set(0, 2.5, 11);
+function renderBuses() {
+  const from = fromCityEl.value;
+  const to = toCityEl.value;
+  const filter = coachFilterEl.value;
+  const filtered = BUSES.filter(b => filter === 'ALL' || b.type === filter);
 
-    const grid = new THREE.GridHelper(120, 60, 0x5ce1ff, 0x132244);
-    grid.position.y = -0.6;
-    bgScene.add(grid);
+  fleetHeadingEl.textContent = `${from} → ${to}`;
+  routeSummaryEl.textContent = `${filtered.length} ${t('buses_avail')}`;
 
-    const P_COUNT = 5000;
-    const pPos = new Float32Array(P_COUNT * 3);
-    const pCol = new Float32Array(P_COUNT * 3);
-    const c1 = new THREE.Color(0x5ce1ff), c2 = new THREE.Color(0x9d6bff);
-    for (let i = 0; i < P_COUNT; i++) {
-      pPos[i * 3] = (Math.random() - 0.5) * 44;
-      pPos[i * 3 + 1] = Math.random() * 18 - 1;
-      pPos[i * 3 + 2] = (Math.random() - 0.5) * 80;
-      const mix = c1.clone().lerp(c2, Math.random());
-      pCol[i * 3] = mix.r; pCol[i * 3 + 1] = mix.g; pCol[i * 3 + 2] = mix.b;
-    }
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
-    const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.085, vertexColors: true, transparent: true, opacity: 0.8 }));
-    bgScene.add(particles);
-
-    const composer = new THREE.EffectComposer(bgRenderer);
-    composer.addPass(new THREE.RenderPass(bgScene, bgCam));
-    const bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.1, 0.45, 0.25);
-    composer.addPass(bloomPass);
-    const ChromaticShader = {
-      uniforms: { tDiffuse: { value: null }, uShift: { value: 0.0020 } },
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float uShift; varying vec2 vUv; void main(){ vec2 d = vUv - 0.5; gl_FragColor = vec4(texture2D(tDiffuse, vUv + d*uShift).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - d*uShift).b, 1.0); }`
-    };
-    const chromaPass = new THREE.ShaderPass(ChromaticShader);
-    composer.addPass(chromaPass);
-
-    let warpSpeed = 1.4, mouseX = 0, mouseY = 0;
-    window.addEventListener('pointermove', e => {
-      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
-    });
-    document.getElementById('ctrl-warp').addEventListener('input', e => {
-      warpSpeed = parseFloat(e.target.value);
-      document.getElementById('val-warp').textContent = warpSpeed.toFixed(1) + 'x';
-    });
-    document.getElementById('ctrl-bloom').addEventListener('input', e => {
-      bloomPass.strength = parseFloat(e.target.value);
-      document.getElementById('val-bloom').textContent = bloomPass.strength.toFixed(2);
-    });
-    document.getElementById('ctrl-chroma').addEventListener('input', e => {
-      chromaPass.uniforms.uShift.value = parseFloat(e.target.value);
-      document.getElementById('val-chroma').textContent = chromaPass.uniforms.uShift.value.toFixed(4);
-    });
-    document.getElementById('ctrl-density').addEventListener('input', e => {
-      document.getElementById('val-density').textContent = e.target.value + '%';
-      pGeo.setDrawRange(0, Math.floor(P_COUNT * (parseInt(e.target.value, 10) / 100)));
-    });
-
-    const bgClock = new THREE.Clock();
-    function animateBg() {
-      requestAnimationFrame(animateBg);
-      const t = bgClock.getElapsedTime();
-      grid.position.z = (t * 14 * warpSpeed) % 4;
-      const arr = pGeo.attributes.position.array;
-      for (let i = 0; i < P_COUNT; i++) {
-        arr[i * 3 + 2] -= 0.32 * warpSpeed;
-        if (arr[i * 3 + 2] < -40) arr[i * 3 + 2] = 40;
-      }
-      pGeo.attributes.position.needsUpdate = true;
-      bgCam.position.x += (mouseX * 0.8 - bgCam.position.x) * 0.04;
-      bgCam.position.y += (2.5 + mouseY * 0.4 - bgCam.position.y) * 0.04;
-      bgCam.lookAt(0, 0.5, 0);
-      composer.render();
-    }
-    animateBg();
-
-    // 4. 2D TELEMETRY OSCILLOSCOPE
-    const scope = document.getElementById('scope-canvas');
-    const sctx = scope.getContext('2d');
-    let phase = 0;
-    function drawScope() {
-      scope.width = scope.clientWidth * 2;
-      scope.height = scope.clientHeight * 2;
-      sctx.clearRect(0, 0, scope.width, scope.height);
-      sctx.strokeStyle = 'rgba(92, 225, 255, 0.12)';
-      for (let y = 0; y < scope.height; y += 34) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(scope.width, y); sctx.stroke(); }
-      sctx.beginPath(); sctx.strokeStyle = '#5ce1ff'; sctx.lineWidth = 3;
-      for (let x = 0; x < scope.width; x += 4) {
-        const y = scope.height / 2 + Math.sin(x * 0.02 + phase) * 30 * Math.sin(x * 0.005 + phase * 0.5);
-        if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
-      }
-      sctx.stroke();
-      phase += 0.06 * warpSpeed;
-      document.getElementById('m-rpm').textContent = Math.floor(12400 + warpSpeed * 1450).toLocaleString();
-      requestAnimationFrame(drawScope);
-    }
-    drawScope();
-
-    // 5. FLEET DATA (WITH DISTINCT 3D LIVERY & GEOMETRY CONFIG)
-    const FLEET = [
-      {
-        id: 'v9600x',
-        name: 'VOLVO 9600X HYPERLINER',
-        cls: 'QUANTUM VIP',
-        dep: '22:15', arr: '05:30', dur: '7h 15m',
-        price: 1890, left: 14,
-        color: 0x0e2a47, accent: 0x5ce1ff, doubleDeck: false,
-        amenities: ['360° Cabin View', 'Starlink 5G', 'Zero-G Recliner', 'Live GPS'],
-        occupied: ['L2', 'L5', 'L6', 'U1', 'U4', 'U9']
-      },
-      {
-        id: 'scania',
-        name: 'SCANIA AETHER SLEEPER',
-        cls: 'AETHER SLEEPER',
-        dep: '23:00', arr: '06:40', dur: '7h 40m',
-        price: 1450, left: 9,
-        color: 0x1b1236, accent: 0x9d6bff, doubleDeck: false,
-        amenities: ['360° Cabin View', 'Privacy Berths', 'USB-C 100W', 'Air Purifier'],
-        occupied: ['L1', 'L3', 'L4', 'L8', 'U2', 'U6', 'U7']
-      },
-      {
-        id: 'bharat',
-        name: 'BHARATBENZ NEURAL DECK',
-        cls: 'HYPER DECK',
-        dep: '20:30', arr: '04:15', dur: '7h 45m',
-        price: 1620, left: 21,
-        color: 0x1e2433, accent: 0xffb84d, doubleDeck: true,
-        amenities: ['360° Double Deck', 'Panorama Glass', 'Starlink 5G', 'Lounge Seats'],
-        occupied: ['L7', 'U3', 'U10']
-      },
-      {
-        id: 'merc',
-        name: 'MERCEDES-BENZ GLIDE X1',
-        cls: 'QUANTUM VIP',
-        dep: '06:00', arr: '12:45', dur: '6h 45m',
-        price: 2150, left: 6,
-        color: 0x102b28, accent: 0x3ef0b4, doubleDeck: false,
-        amenities: ['360° Cabin View', 'Massage Pods', 'Espresso Bar', 'Noise Cancel'],
-        occupied: ['L1', 'L2', 'L3', 'L5', 'L6', 'U1', 'U2', 'U5', 'U8']
-      }
-    ];
-
-    const dateInput = document.getElementById('travel-date');
-    dateInput.valueAsDate = new Date();
-    const fromSel = document.getElementById('from-city');
-    const toSel = document.getElementById('to-city');
-    const clsSel = document.getElementById('coach-filter');
-    const fleetGrid = document.getElementById('fleet-grid');
-
-    function renderFleet() {
-      const from = fromSel.value, to = toSel.value, cls = clsSel.value;
-      document.getElementById('route-title').textContent = `${from.toUpperCase()} → ${to.toUpperCase()}`;
-      const list = FLEET.filter(b => cls === 'ALL' || b.cls === cls);
-      document.getElementById('fleet-count').textContent = `${list.length} BUSES AVAILABLE`;
-      fleetGrid.innerHTML = '';
-
-      list.forEach(bus => {
-        const card = document.createElement('article');
-        card.className = 'holo-card';
-        card.innerHTML = `
-          <div class="coach-top">
-            <div>
-              <div class="coach-name">${bus.name}</div>
-              <div class="coach-class">${bus.cls}</div>
-            </div>
-            <div class="price-tag">
-              <strong>₹${bus.price.toLocaleString('en-IN')}</strong>
-              <span>per seat</span>
-            </div>
+  busListEl.innerHTML = filtered.map(bus => {
+    const avail = 24 - bus.booked.length;
+    return `
+      <div class="bus-card">
+        <div>
+          <div class="bus-title">${bus.name}</div>
+          <div class="bus-operator">${bus.operator}</div>
+          <div class="bus-tags">${bus.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
+        </div>
+        <div class="bus-times">
+          <div>
+            <div class="time-val">${bus.dep}</div>
+            <div class="time-sub">${from}</div>
           </div>
-          <div class="timing-row">
-            <div class="time-block"><strong>${bus.dep}</strong><span>${from.slice(0,3).toUpperCase()}</span></div>
-            <div class="route-line">${bus.dur}</div>
-            <div class="time-block" style="text-align:right;"><strong>${bus.arr}</strong><span>${to.slice(0,3).toUpperCase()}</span></div>
+          <div class="duration-line">${bus.dur}</div>
+          <div>
+            <div class="time-val">${bus.arr}</div>
+            <div class="time-sub">${to}</div>
           </div>
-          <div class="amenities">${bus.amenities.map(a => `<span class="chip">${a}</span>`).join('')}</div>
-          <div class="coach-foot">
-            <span class="seats-left">${bus.left} seats left</span>
-            <button class="select-btn">360° VIEW &amp; SEATS →</button>
+        </div>
+        <div class="bus-cta">
+          <div>
+            <div class="bus-price">₹${bus.price}</div>
+            <div class="bus-seats-left">${avail} ${t('seats_left')}</div>
           </div>
-        `;
-        card.addEventListener('pointermove', e => {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-          card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-        });
-        card.querySelector('.select-btn').addEventListener('click', () => openSeatModal(bus));
-        fleetGrid.appendChild(card);
-      });
-    }
+          <button class="select-bus-btn" onclick="openBusModal('${bus.id}')">${t('select_seats_cta')}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
 
-    document.querySelectorAll('.quick-chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        playTone(640, 0.08);
-        fromSel.value = btn.dataset.from;
-        toSel.value = btn.dataset.to;
-        renderFleet();
-        document.getElementById('fleet').scrollIntoView({ behavior: 'smooth' });
-      });
-    });
+window.openBusModal = function(busId) {
+  activeBus = BUSES.find(b => b.id === busId) || BUSES[0];
+  selectedSeats = [];
+  activeDeck = 'lower';
+  camMode = 'exterior';
+  autoSpin = true;
+  autoSpinBtn.textContent = t('spin_on');
 
-    document.getElementById('swap-btn').addEventListener('click', e => {
-      playTone(620, 0.08);
-      const t = fromSel.value; fromSel.value = toSel.value; toSel.value = t;
-      e.currentTarget.style.transform = 'rotate(180deg)';
-      setTimeout(() => { e.currentTarget.style.transform = ''; }, 300);
-      renderFleet();
-    });
-    document.getElementById('scan-btn').addEventListener('click', () => {
-      playTone(740, 0.1, 'triangle');
-      renderFleet();
-      document.getElementById('fleet').scrollIntoView({ behavior: 'smooth' });
-    });
-    clsSel.addEventListener('change', renderFleet);
-    renderFleet();
+  document.querySelectorAll('.deck-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.deck === 'lower');
+  });
+  document.querySelectorAll('.cam-btn[data-cam]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cam === 'exterior');
+  });
 
-    // 6. DEDICATED 360° BUS EXTERIOR + INTERIOR CABIN 3D VIEWER
-    const coachCanvas = document.getElementById('coach-3d-canvas');
-    const coachRenderer = new THREE.WebGLRenderer({ canvas: coachCanvas, antialias: true, alpha: true });
-    coachRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  modalRouteEl.textContent = `${fromCityEl.value} → ${toCityEl.value} • ${travelDateEl.value}`;
+  modalBusNameEl.textContent = activeBus.name;
 
-    const coachScene = new THREE.Scene();
-    const coachCam = new THREE.PerspectiveCamera(48, 1.5, 0.1, 100);
-    coachCam.position.set(7.5, 3.6, 8.2);
+  const stops = BOARDING_BY_CITY[fromCityEl.value] || ['Main Bus Stand (21:00)'];
+  boardingEl.innerHTML = stops.map(s => `<option value="${s}">${s}</option>`).join('');
 
-    const orbit = new THREE.OrbitControls(coachCam, coachCanvas);
-    orbit.enableDamping = true;
-    orbit.dampingFactor = 0.07;
-    orbit.minDistance = 2.2;
-    orbit.maxDistance = 16;
-    orbit.autoRotate = true;
-    orbit.autoRotateSpeed = 1.4;
+  modalBodyEl.style.display = 'grid';
+  ticketViewEl.classList.remove('show');
 
-    coachScene.add(new THREE.AmbientLight(0x88aaff, 1.1));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
-    dirLight.position.set(8, 12, 8);
-    coachScene.add(dirLight);
-    const underLight = new THREE.PointLight(0x5ce1ff, 1.4, 25);
-    underLight.position.set(0, 1.8, 0);
-    coachScene.add(underLight);
+  renderSeatGrid();
+  updateFareBox();
+  modalEl.classList.add('open');
+  initOrUpdate3DBus(activeBus.color);
+};
 
-    // Showroom Floor Grid
-    const floorGrid = new THREE.GridHelper(24, 24, 0x5ce1ff, 0x16264a);
-    floorGrid.position.y = 0;
-    coachScene.add(floorGrid);
+function renderSeatGrid() {
+  if (!activeBus) return;
+  const list = activeDeck === 'lower' ? LOWER_SEATS : UPPER_SEATS;
+  seatGridEl.innerHTML = list.map(code => {
+    const isBooked = activeBus.booked.includes(code);
+    const isSel = selectedSeats.includes(code);
+    const cls = isBooked ? 'seat-btn booked' : isSel ? 'seat-btn selected' : 'seat-btn';
+    return `<button class="${cls}" ${isBooked ? 'disabled' : ''} onclick="toggleSeat('${code}')">${code}</button>`;
+  }).join('');
+}
 
-    const coachRoot = new THREE.Group();
-    coachScene.add(coachRoot);
+window.toggleSeat = function(code) {
+  if (!activeBus || activeBus.booked.includes(code)) return;
+  const idx = selectedSeats.indexOf(code);
+  if (idx >= 0) {
+    selectedSeats.splice(idx, 1);
+  } else {
+    if (selectedSeats.length >= 6) return;
+    selectedSeats.push(code);
+  }
+  renderSeatGrid();
+  updateFareBox();
+  sync3DSeatColors();
+};
 
-    let exteriorShellMeshes = [];
-    let seat3DMeshes = {}; // code -> { group, cushionMat }
-    let currentCamMode = 'EXTERIOR';
+function updateFareBox() {
+  if (!activeBus || selectedSeats.length === 0) {
+    selSeatsTextEl.textContent = t('none');
+    baseFareTextEl.textContent = '₹0';
+    gstTextEl.textContent = '₹0';
+    totalFareTextEl.textContent = '₹0';
+    bookBtn.disabled = true;
+    bookBtn.textContent = t('select_seat_btn');
+    return;
+  }
+  const base = selectedSeats.length * activeBus.price;
+  const gst = Math.round(base * 0.05);
+  const total = base + gst;
+  selSeatsTextEl.textContent = selectedSeats.join(', ');
+  baseFareTextEl.textContent = `₹${base}`;
+  gstTextEl.textContent = `₹${gst}`;
+  totalFareTextEl.textContent = `₹${total}`;
+  bookBtn.disabled = false;
+  bookBtn.textContent = `${t('confirm_btn')} (₹${total})`;
+}
 
-    function buildDetailedBus3D(bus) {
-      while (coachRoot.children.length) coachRoot.remove(coachRoot.children[0]);
-      exteriorShellMeshes = [];
-      seat3DMeshes = {};
-
-      const h = bus.doubleDeck ? 2.85 : 2.15;
-      const len = 8.4;
-      const wid = 2.45;
-
-      // 1. Chassis Floor & Glowing LED Aisle
-      const floor = new THREE.Mesh(
-        new THREE.BoxGeometry(wid, 0.18, len),
-        new THREE.MeshStandardMaterial({ color: 0x0b1220, metalness: 0.7, roughness: 0.35 })
-      );
-      floor.position.y = 0.52;
-      coachRoot.add(floor);
-
-      const aisleGlow = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.02, len - 1.2),
-        new THREE.MeshBasicMaterial({ color: bus.accent })
-      );
-      aisleGlow.position.set(0, 0.62, -0.2);
-      coachRoot.add(aisleGlow);
-
-      // 2. Exterior Body Shell (becomes cutaway/transparent in INTERIOR mode!)
-      const shellMat = new THREE.MeshStandardMaterial({
-        color: bus.color,
-        metalness: 0.8,
-        roughness: 0.25,
-        transparent: true,
-        opacity: 0.94
-      });
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(wid, 0.14, len), shellMat);
-      roof.position.y = 0.52 + h;
-      coachRoot.add(roof);
-      exteriorShellMeshes.push(roof);
-
-      // Side Glass & Lower Skirt Panels
-      const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0x66cfff,
-        transparent: true,
-        opacity: 0.28,
-        metalness: 0.2,
-        roughness: 0.1
-      });
-      [-wid / 2, wid / 2].forEach(sx => {
-        const lowerSkirt = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, len), shellMat);
-        lowerSkirt.position.set(sx, 0.88, 0);
-        coachRoot.add(lowerSkirt);
-        exteriorShellMeshes.push(lowerSkirt);
-
-        const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.05, h - 0.85, len - 0.5), glassMat);
-        sideGlass.position.set(sx, 0.52 + 0.7 + (h - 0.85) / 2, 0);
-        coachRoot.add(sideGlass);
-        exteriorShellMeshes.push(sideGlass);
-
-        // Glowing Accent Livery Strip
-        const strip = new THREE.Mesh(
-          new THREE.BoxGeometry(0.09, 0.07, len - 0.3),
-          new THREE.MeshBasicMaterial({ color: bus.accent })
-        );
-        strip.position.set(sx, 1.25, 0);
-        coachRoot.add(strip);
-        exteriorShellMeshes.push(strip);
-      });
-
-      // Front Windshield & Nose + Headlights
-      const frontNose = new THREE.Mesh(new THREE.BoxGeometry(wid, 0.8, 0.2), shellMat);
-      frontNose.position.set(0, 0.92, len / 2);
-      coachRoot.add(frontNose);
-      exteriorShellMeshes.push(frontNose);
-
-      const windshield = new THREE.Mesh(new THREE.BoxGeometry(wid - 0.14, h - 0.9, 0.08), glassMat);
-      windshield.position.set(0, 0.52 + 0.8 + (h - 0.9) / 2, len / 2);
-      coachRoot.add(windshield);
-      exteriorShellMeshes.push(windshield);
-
-      [-0.85, 0.85].forEach(hx => {
-        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-        hl.position.set(hx, 0.82, len / 2 + 0.08);
-        coachRoot.add(hl);
-      });
-
-      // Rear Tail Bar
-      const tail = new THREE.Mesh(new THREE.BoxGeometry(wid - 0.2, 0.14, 0.1), new THREE.MeshBasicMaterial({ color: 0xff3b7a }));
-      tail.position.set(0, 1.0, -len / 2 - 0.04);
-      coachRoot.add(tail);
-
-      // 3. 6 Realistic Wheels (Twin Rear Axle + Front Axle)
-      const tireMat = new THREE.MeshStandardMaterial({ color: 0x111622, roughness: 0.7 });
-      const rimMat = new THREE.MeshStandardMaterial({ color: bus.accent, metalness: 0.9, roughness: 0.2 });
-      [2.6, -2.1, -3.2].forEach(wz => {
-        [-wid / 2 - 0.02, wid / 2 + 0.02].forEach(wx => {
-          const wg = new THREE.Group();
-          const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.28, 24), tireMat);
-          tire.rotation.z = Math.PI / 2;
-          const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.3, 16), rimMat);
-          rim.rotation.z = Math.PI / 2;
-          wg.add(tire, rim);
-          wg.position.set(wx, 0.46, wz);
-          coachRoot.add(wg);
-        });
-      });
-
-      // 4. INTERIOR OBJECTS: Driver Cockpit, Dashboard, Steering Wheel, Overhead Racks
-      const dash = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.6), new THREE.MeshStandardMaterial({ color: 0x182238 }));
-      dash.position.set(-0.55, 0.95, 3.65);
-      coachRoot.add(dash);
-
-      const screen = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.05), new THREE.MeshBasicMaterial({ color: 0x5ce1ff }));
-      screen.position.set(-0.55, 1.18, 3.4);
-      coachRoot.add(screen);
-
-      const steer = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.03, 10, 20), new THREE.MeshStandardMaterial({ color: 0x99aacc }));
-      steer.position.set(-0.62, 1.25, 3.3);
-      steer.rotation.x = 0.5;
-      coachRoot.add(steer);
-
-      // Driver Seat
-      const dSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.75, 0.48), new THREE.MeshStandardMaterial({ color: 0x22304a }));
-      dSeat.position.set(-0.62, 1.0, 2.85);
-      coachRoot.add(dSeat);
-
-      // Overhead Luggage Racks
-      [-0.85, 0.85].forEach(rx => {
-        const rack = new THREE.Mesh(
-          new THREE.BoxGeometry(0.55, 0.06, len - 1.6),
-          new THREE.MeshStandardMaterial({ color: 0x243454, transparent: true, opacity: 0.7 })
-        );
-        rack.position.set(rx, 2.05, -0.3);
-        coachRoot.add(rack);
-      });
-
-      // 5. INDIVIDUAL 3D SEATS / PODS (Lower L1-L12 & Upper U1-U12)
-      const create3DSeat = (code, x, y, z) => {
-        const sg = new THREE.Group();
-        sg.position.set(x, y, z);
-        const isOcc = bus.occupied.includes(code);
-        const col = isOcc ? 0xff4d7a : 0x29b6f6;
-        const mat = new THREE.MeshStandardMaterial({
-          color: col,
-          emissive: col,
-          emissiveIntensity: isOcc ? 0.25 : 0.35,
-          roughness: 0.35
-        });
-
-        const base = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.14, 0.46), mat);
-        base.position.y = 0.18;
-        const back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.54, 0.12), mat);
-        back.position.set(0, 0.46, -0.17);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.1), mat);
-        head.position.set(0, 0.78, -0.17);
-
-        sg.add(base, back, head);
-        sg.userData = { seatCode: code, isOcc };
-        coachRoot.add(sg);
-        seat3DMeshes[code] = { group: sg, mat };
-      };
-
-      const zRows = [2.1, 1.1, 0.1, -0.9, -1.9, -2.9];
-      const xCols = [-0.88, -0.38, 0.38, 0.88]; // 2+2 aisle layout
-      let idxL = 1, idxU = 1;
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 4; c++) {
-          create3DSeat('L' + idxL++, xCols[c], 0.62, zRows[r * 2]);
-          create3DSeat('U' + idxU++, xCols[c], bus.doubleDeck ? 1.78 : 1.48, zRows[r * 2 + 1]);
-        }
+function drawQR(text) {
+  const canvas = document.getElementById('qr-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 140, 140);
+  ctx.fillStyle = '#0f172a';
+  let seed = 0;
+  for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 999983;
+  const cell = 7;
+  for (let r = 0; r < 18; r++) {
+    for (let c = 0; c < 18; c++) {
+      const corner = (r < 5 && c < 5) || (r < 5 && c > 12) || (r > 12 && c < 5);
+      const border = corner && (r === 0 || r === 4 || r === 13 || r === 17 || c === 0 || c === 4 || c === 13 || c === 17 || (r === 2 && c === 2) || (r === 2 && c === 15) || (r === 15 && c === 2));
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      if (border || (!corner && (seed % 3 === 0))) {
+        ctx.fillRect(7 + c * cell, 7 + r * cell, cell - 1, cell - 1);
       }
     }
+  }
+}
 
-    function setCameraMode(mode) {
-      currentCamMode = mode;
-      document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === mode));
+bookBtn.addEventListener('click', () => {
+  if (!activeBus || selectedSeats.length === 0) return;
+  const pnr = 'AETH-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+  const pax = paxNameEl.value.trim() || 'Rohit Kumar';
+  const phone = paxPhoneEl.value.trim() || '+91 70748 55686';
+  const total = totalFareTextEl.textContent;
 
-      if (mode === 'EXTERIOR') {
-        exteriorShellMeshes.forEach(m => { m.visible = true; });
-        coachCam.position.set(7.5, 3.6, 8.2);
-        orbit.target.set(0, 1.2, 0);
-        orbit.autoRotate = true;
-        document.getElementById('auto-spin-btn').classList.add('active');
-        document.getElementById('auto-spin-btn').textContent = 'AUTO-SPIN: ON';
-      } else if (mode === 'INTERIOR') {
-        exteriorShellMeshes.forEach(m => { m.visible = false; });
-        coachCam.position.set(3.2, 4.2, 4.5);
-        orbit.target.set(0, 1.1, 0);
-        orbit.autoRotate = false;
-        document.getElementById('auto-spin-btn').classList.remove('active');
-        document.getElementById('auto-spin-btn').textContent = 'AUTO-SPIN: OFF';
-      } else if (mode === 'COCKPIT') {
-        exteriorShellMeshes.forEach(m => { m.visible = false; });
-        coachCam.position.set(-0.5, 1.85, 3.9);
-        orbit.target.set(0, 1.1, -2.0);
-        orbit.autoRotate = false;
-        document.getElementById('auto-spin-btn').classList.remove('active');
-        document.getElementById('auto-spin-btn').textContent = 'AUTO-SPIN: OFF';
-      }
-      orbit.update();
+  document.getElementById('ticket-pnr').textContent = `PNR: ${pnr}`;
+  document.getElementById('ticket-meta').textContent =
+    `${activeBus.name} • ${fromCityEl.value} → ${toCityEl.value} • ${travelDateEl.value} • ${boardingEl.value}`;
+  document.getElementById('ticket-pax').textContent =
+    `${pax} (${phone}) • Seats: ${selectedSeats.join(', ')} • Paid: ${total}`;
+
+  drawQR(`${pnr}|${fromCityEl.value}|${toCityEl.value}|${selectedSeats.join(',')}`);
+  modalBodyEl.style.display = 'none';
+  ticketViewEl.classList.add('show');
+});
+
+document.getElementById('new-booking-btn').addEventListener('click', () => {
+  modalEl.classList.remove('open');
+});
+
+document.getElementById('close-modal').addEventListener('click', () => {
+  modalEl.classList.remove('open');
+});
+
+document.getElementById('swap-btn').addEventListener('click', () => {
+  const tmp = fromCityEl.value;
+  fromCityEl.value = toCityEl.value;
+  toCityEl.value = tmp;
+  renderBuses();
+});
+
+document.getElementById('search-btn').addEventListener('click', () => {
+  renderBuses();
+  document.getElementById('fleet').scrollIntoView({ behavior: 'smooth' });
+});
+
+[fromCityEl, toCityEl, coachFilterEl].forEach(el => el.addEventListener('change', renderBuses));
+
+document.querySelectorAll('.quick-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    fromCityEl.value = chip.dataset.from;
+    toCityEl.value = chip.dataset.to;
+    renderBuses();
+    document.getElementById('fleet').scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+});
+
+document.querySelectorAll('.deck-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    activeDeck = tab.dataset.deck;
+    document.querySelectorAll('.deck-tab').forEach(x => x.classList.toggle('active', x === tab));
+    renderSeatGrid();
+  });
+});
+
+// ==================== CLEAN STUDIO 3D BUS ====================
+let scene, camera, renderer, busGroup, roofMesh;
+let seatMeshes = {};
+let targetRotY = -0.55;
+let targetRotX = 0.16;
+let currentRotY = -0.55;
+let currentRotX = 0.16;
+let camTargetPos = { x: 0, y: 2.3, z: 7.4 };
+let isDragging = false;
+let lastX = 0, lastY = 0;
+let animId = null;
+
+function initOrUpdate3DBus(accentHex) {
+  const canvas = document.getElementById('bus-3d-canvas');
+  const w = canvas.clientWidth || 520;
+  const h = canvas.clientHeight || 300;
+
+  if (!renderer) {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe2e8f0);
+
+    camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+    camera.position.set(0, 2.3, 7.4);
+
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.1);
+    scene.add(hemi);
+
+    const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+    dir.position.set(5, 8, 6);
+    scene.add(dir);
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(6, 48),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.95;
+    scene.add(floor);
+
+    setupCanvasInput(canvas);
+    animate3D();
+  } else {
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  if (busGroup) scene.remove(busGroup);
+  busGroup = new THREE.Group();
+  seatMeshes = {};
+
+  // Chassis base
+  const chassis = new THREE.Mesh(
+    new THREE.BoxGeometry(5.8, 0.25, 2.1),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+  );
+  chassis.position.y = -0.5;
+  busGroup.add(chassis);
+
+  // Lower body shell
+  const lowerBody = new THREE.Mesh(
+    new THREE.BoxGeometry(5.8, 0.9, 2.1),
+    new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.35, metalness: 0.15 })
+  );
+  lowerBody.position.y = 0.05;
+  busGroup.add(lowerBody);
+
+  // Glass cabin enclosure
+  const glass = new THREE.Mesh(
+    new THREE.BoxGeometry(5.65, 1.05, 2.02),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xbae6fd,
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.1
+    })
+  );
+  glass.position.y = 1.0;
+  busGroup.add(glass);
+
+  // Roof (cutaway in cabin mode)
+  roofMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(5.78, 0.14, 2.1),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+  );
+  roofMesh.position.y = 1.56;
+  busGroup.add(roofMesh);
+
+  // Headlights
+  const lightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+  [-0.75, 0.75].forEach(z => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 0.32), lightMat);
+    hl.position.set(2.9, -0.15, z);
+    busGroup.add(hl);
+  });
+
+  // Wheels
+  const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.26, 20);
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+  [[-1.85, -1.02], [-1.85, 1.02], [1.85, -1.02], [1.85, 1.02]].forEach(([x, z]) => {
+    const wMesh = new THREE.Mesh(wheelGeo, wheelMat);
+    wMesh.rotation.x = Math.PI / 2;
+    wMesh.position.set(x, -0.55, z);
+    busGroup.add(wMesh);
+  });
+
+  // Steering wheel / Driver area
+  const dash = new THREE.Mesh(
+    new THREE.BoxGeometry(0.5, 0.55, 1.8),
+    new THREE.MeshStandardMaterial({ color: 0x334155 })
+  );
+  dash.position.set(2.45, 0.65, 0);
+  busGroup.add(dash);
+
+  // 12 Lower seats inside cabin (interactive)
+  const seatGeo = new THREE.BoxGeometry(0.45, 0.45, 0.48);
+  for (let i = 0; i < 12; i++) {
+    const code = LOWER_SEATS[i];
+    const row = Math.floor(i / 2);
+    const side = i % 2 === 0 ? -0.62 : 0.62;
+    const x = 1.65 - row * 0.72;
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+    const seat = new THREE.Mesh(seatGeo, mat);
+    seat.position.set(x, 0.72, side);
+    seat.userData.seatCode = code;
+    busGroup.add(seat);
+    seatMeshes[code] = seat;
+  }
+
+  scene.add(busGroup);
+  sync3DSeatColors();
+  setCameraMode(camMode);
+}
+
+function sync3DSeatColors() {
+  if (!activeBus) return;
+  Object.entries(seatMeshes).forEach(([code, mesh]) => {
+    if (activeBus.booked.includes(code)) {
+      mesh.material.color.setHex(0x94a3b8);
+    } else if (selectedSeats.includes(code)) {
+      mesh.material.color.setHex(0x0f62fe);
+    } else {
+      mesh.material.color.setHex(0x22c55e);
     }
+  });
+}
 
-    document.querySelectorAll('[data-cam]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        playTone(540, 0.07);
-        setCameraMode(btn.dataset.cam);
-      });
-    });
+function setCameraMode(mode) {
+  camMode = mode;
+  if (!roofMesh) return;
+  if (mode === 'exterior') {
+    roofMesh.visible = true;
+    camTargetPos = { x: 0, y: 2.3, z: 7.4 };
+    targetRotX = 0.16;
+  } else if (mode === 'cabin') {
+    roofMesh.visible = false;
+    camTargetPos = { x: 0, y: 4.5, z: 4.6 };
+    targetRotX = 0.35;
+    autoSpin = false;
+    autoSpinBtn.textContent = t('spin_off');
+  } else if (mode === 'driver') {
+    roofMesh.visible = false;
+    camTargetPos = { x: 4.3, y: 1.5, z: 2.8 };
+    targetRotY = -1.1;
+    targetRotX = 0.12;
+    autoSpin = false;
+    autoSpinBtn.textContent = t('spin_off');
+  }
+}
 
-    document.getElementById('auto-spin-btn').addEventListener('click', e => {
-      orbit.autoRotate = !orbit.autoRotate;
-      e.currentTarget.classList.toggle('active', orbit.autoRotate);
-      e.currentTarget.textContent = orbit.autoRotate ? 'AUTO-SPIN: ON' : 'AUTO-SPIN: OFF';
-    });
+document.querySelectorAll('.cam-btn[data-cam]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cam-btn[data-cam]').forEach(b => b.classList.toggle('active', b === btn));
+    setCameraMode(btn.dataset.cam);
+  });
+});
 
-    // Raycast click on 3D seats inside the bus!
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let downPos = { x: 0, y: 0 };
-    coachCanvas.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
-    coachCanvas.addEventListener('pointerup', e => {
-      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-      if (dist > 6 || !activeBus) return;
-      const rect = coachCanvas.getBoundingClientRect();
+autoSpinBtn.addEventListener('click', () => {
+  autoSpin = !autoSpin;
+  autoSpinBtn.textContent = autoSpin ? t('spin_on') : t('spin_off');
+});
+
+function setupCanvasInput(canvas) {
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let downX = 0, downY = 0;
+
+  canvas.addEventListener('pointerdown', e => {
+    isDragging = true;
+    lastX = downX = e.clientX;
+    lastY = downY = e.clientY;
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    targetRotY += dx * 0.01;
+    targetRotX = Math.max(-0.2, Math.min(0.8, targetRotX + dy * 0.008));
+  });
+
+  window.addEventListener('pointerup', e => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && activeBus) {
+      const rect = canvas.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, coachCam);
-      const hits = raycaster.intersectObjects(coachRoot.children, true);
-      for (const h of hits) {
-        let obj = h.object;
-        while (obj && !obj.userData?.seatCode) obj = obj.parent;
-        if (obj && obj.userData?.seatCode && !obj.userData.isOcc) {
-          toggleSeatSelection(obj.userData.seatCode);
-          break;
-        }
-      }
-    });
-
-    function sync3DSeats() {
-      Object.entries(seat3DMeshes).forEach(([code, obj]) => {
-        const isOcc = activeBus.occupied.includes(code);
-        const isSel = selectedSeats.has(code);
-        const col = isOcc ? 0xff4d7a : (isSel ? 0x3ef0b4 : 0x29b6f6);
-        obj.mat.color.setHex(col);
-        obj.mat.emissive.setHex(col);
-        obj.mat.emissiveIntensity = isSel ? 0.85 : 0.3;
-      });
-    }
-
-    function animateCoach3D() {
-      requestAnimationFrame(animateCoach3D);
-      if (modal.classList.contains('open')) {
-        const w = coachCanvas.clientWidth, h = coachCanvas.clientHeight;
-        if (w > 0 && h > 0 && (coachCanvas.width !== w * 2 || coachCanvas.height !== h * 2)) {
-          coachRenderer.setSize(w, h, false);
-          coachCam.aspect = w / h;
-          coachCam.updateProjectionMatrix();
-        }
-        orbit.update();
-        coachRenderer.render(coachScene, coachCam);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(Object.values(seatMeshes));
+      if (hits.length > 0) {
+        window.toggleSeat(hits[0].object.userData.seatCode);
       }
     }
-    // 7. SEAT MODAL & BOOKING LOGIC
-    const modal = document.getElementById('seat-modal');
-    const seatGrid = document.getElementById('seat-grid');
-    let activeBus = null, activeDeck = 'LOWER', selectedSeats = new Set();
-    animateCoach3D();
+  });
+}
 
-    function openSeatModal(bus) {
-      playTone(580, 0.09, 'triangle');
-      activeBus = bus;
-      activeDeck = 'LOWER';
-      selectedSeats.clear();
-      document.getElementById('booking-view').style.display = 'grid';
-      document.getElementById('ticket-view').classList.remove('show');
-      document.getElementById('modal-route').textContent = `${fromSel.value.toUpperCase()} → ${toSel.value.toUpperCase()} // ${bus.dep}`;
-      document.getElementById('modal-coach').textContent = bus.name;
-      document.getElementById('boarding-pt').innerHTML = `
-        <option>${fromSel.value} Central Bus Terminal (${bus.dep})</option>
-        <option>${fromSel.value} Highway Express Point (+20m)</option>
-      `;
-      document.querySelectorAll('.deck-tab').forEach(t => t.classList.toggle('active', t.dataset.deck === 'LOWER'));
+function animate3D() {
+  animId = requestAnimationFrame(animate3D);
+  if (!busGroup || !renderer) return;
+  if (autoSpin && !isDragging) targetRotY += 0.006;
+  currentRotY += (targetRotY - currentRotY) * 0.1;
+  currentRotX += (targetRotX - currentRotX) * 0.1;
+  busGroup.rotation.y = currentRotY;
+  busGroup.rotation.x = currentRotX;
 
-      buildDetailedBus3D(bus);
-      setCameraMode('EXTERIOR');
-      renderSeats();
-      updateFare();
-      modal.classList.add('open');
-    }
+  camera.position.x += (camTargetPos.x - camera.position.x) * 0.08;
+  camera.position.y += (camTargetPos.y - camera.position.y) * 0.08;
+  camera.position.z += (camTargetPos.z - camera.position.z) * 0.08;
+  camera.lookAt(0, 0.3, 0);
 
-    function toggleSeatSelection(code) {
-      if (selectedSeats.has(code)) {
-        selectedSeats.delete(code);
-        playTone(360, 0.06);
-      } else {
-        if (selectedSeats.size >= 6) return;
-        selectedSeats.add(code);
-        playTone(840, 0.08, 'triangle');
-      }
-      renderSeats();
-      sync3DSeats();
-      updateFare();
-    }
+  renderer.render(scene, camera);
+}
 
-    function renderSeats() {
-      seatGrid.innerHTML = '';
-      const prefix = activeDeck === 'LOWER' ? 'L' : 'U';
-      for (let i = 1; i <= 12; i++) {
-        const code = prefix + i;
-        const btn = document.createElement('button');
-        btn.className = 'seat';
-        const isOcc = activeBus.occupied.includes(code);
-        if (isOcc) btn.classList.add('occupied');
-        if (selectedSeats.has(code)) btn.classList.add('selected');
-        btn.textContent = code;
-        if (!isOcc) {
-          btn.addEventListener('click', () => {
-            toggleSeatSelection(code);
-            if (currentCamMode === 'EXTERIOR') setCameraMode('INTERIOR');
-          });
-        }
-        seatGrid.appendChild(btn);
-      }
-    }
-
-    function updateFare() {
-      const count = selectedSeats.size;
-      const base = count * activeBus.price;
-      const gst = Math.round(base * 0.05);
-      document.getElementById('sel-seats-txt').textContent = count ? Array.from(selectedSeats).join(', ') : 'NONE';
-      document.getElementById('base-fare-txt').textContent = `₹${base.toLocaleString('en-IN')}`;
-      document.getElementById('gst-txt').textContent = `₹${gst.toLocaleString('en-IN')}`;
-      document.getElementById('total-fare-txt').textContent = `₹${(base + gst).toLocaleString('en-IN')}`;
-    }
-
-    document.querySelectorAll('.deck-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        playTone(500, 0.05);
-        activeDeck = tab.dataset.deck;
-        document.querySelectorAll('.deck-tab').forEach(t => t.classList.toggle('active', t === tab));
-        renderSeats();
-      });
-    });
-
-    document.getElementById('close-modal').addEventListener('click', () => modal.classList.remove('open'));
-
-    document.getElementById('confirm-booking').addEventListener('click', () => {
-      if (selectedSeats.size === 0) { alert('Please select at least 1 seat.'); return; }
-      playTone(660, 0.1, 'triangle');
-      setTimeout(() => playTone(880, 0.16, 'triangle'), 90);
-      const pnr = 'AETH-' + Math.floor(1000 + Math.random() * 9000) + 'X';
-      const pax = document.getElementById('pax-name').value.trim() || 'Rohit';
-      document.getElementById('tkt-pnr').textContent = `PNR: ${pnr}`;
-      document.getElementById('tkt-details').textContent = `${activeBus.name} • ${fromSel.value} → ${toSel.value} • ${dateInput.value} (${activeBus.dep})`;
-      document.getElementById('tkt-pax').textContent = `PASSENGER: ${pax.toUpperCase()} // SEATS: ${Array.from(selectedSeats).join(', ')}`;
-
-      const qc = document.getElementById('qr-canvas');
-      const qctx = qc.getContext('2d');
-      qctx.fillStyle = '#fff'; qctx.fillRect(0, 0, 150, 150);
-      qctx.fillStyle = '#03060c';
-      for (let r = 1; r < 14; r++) {
-        for (let c = 1; c < 14; c++) {
-          const corner = (r < 4 && c < 4) || (r < 4 && c > 9) || (r > 9 && c < 4);
-          if (corner || Math.random() > 0.48) qctx.fillRect(c * 10, r * 10, 9, 9);
-        }
-      }
-      document.getElementById('booking-view').style.display = 'none';
-      document.getElementById('ticket-view').classList.add('show');
-    });
-
-    document.getElementById('book-another').addEventListener('click', () => modal.classList.remove('open'));
+initDate();
+applyLanguage('en');
