@@ -1,3 +1,8 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
 const I18N = {
   en: {
     brand_sub: 'Real Bus & Seat Booking',
@@ -548,91 +553,457 @@ document.querySelectorAll('.deck-tab').forEach(tab => {
   });
 });
 
-// ==================== REAL BUS SHOWCASE & ANIMATED TOUR ====================
+// ==================== REAL 3D WEBGL BUS SHOWROOM (V11) ====================
 const STAGE_VIEWS = [
-  { key: 'exterior', label: '360° Exterior Turntable' },
-  { key: 'cabin', label: '360° Inside Cabin & Seats' },
-  { key: 'driver', label: '360° Driver Cockpit' }
+  { key: 'exterior', label: '3D Exterior Orbit' },
+  { key: 'cabin', label: '3D Inside Cabin' },
+  { key: 'driver', label: '3D Driver Cockpit' },
+  { key: 'roof', label: '3D Top & Roof View' }
 ];
 
-const panoViewerEl = document.getElementById('pano-viewer');
-const extTurntableEl = document.getElementById('ext-turntable');
 const stage360BadgeEl = document.getElementById('stage-360-badge');
 const stageBusNameEl = document.getElementById('stage-bus-name');
 const stageViewLabelEl = document.getElementById('stage-view-label');
 const stageThumbsEl = document.getElementById('stage-thumbs');
 const realStageEl = document.getElementById('real-stage');
+const canvas3dEl = document.getElementById('bus-3d-canvas');
+const glLoadingEl = document.getElementById('gl-loading');
+const glLoadingTextEl = document.getElementById('gl-loading-text');
+const glProgressFillEl = document.getElementById('gl-progress-fill');
 
+const toggleDoorsBtn = document.getElementById('toggle-doors-btn');
+const toggleNightBtn = document.getElementById('toggle-night-btn');
+const toggleWheelsBtn = document.getElementById('toggle-wheels-btn');
+const swatchesWrap = document.getElementById('livery-swatches');
+
+let threeReady = false;
+let renderer, scene, camera, controls, pmremGen, envRT;
+let keyLight, fillLight, hemiLight;
+let headLightL, headLightR, cabinLight1, cabinLight2;
+let floorMesh, floorRingMesh, gridHelper;
+let busRoot = null;
 let stageAnimId = null;
-let panoYawPx = 0;
-let panoPitchPct = 50;
-let panoZoom = 130; // background-size height %
-let extFrames = [];
-let extAngle = 0;
+let clock = new THREE.Clock();
 
-let isStageDragging = false;
-let dragStartX = 0;
-let dragStartY = 0;
-let dragStartYaw = 0;
-let dragStartPitch = 50;
-let dragStartExtAngle = 0;
+// Interactive 3D state
+let doorsOpen = false;
+let nightMode = false;
+let wheelsSpin = false;
+let currentLiveryHex = '#0f62fe';
 
-function renderPanoView() {
-  if (!panoViewerEl) return;
-  panoViewerEl.style.backgroundSize = `auto ${panoZoom}%`;
-  panoViewerEl.style.backgroundPosition = `${panoYawPx}px ${panoPitchPct}%`;
-  const stageH = realStageEl.clientHeight || 360;
-  const wrapWidth = stageH * (panoZoom / 100) * (21 / 9);
-  const deg = Math.round((((-panoYawPx % wrapWidth) + wrapWidth) % wrapWidth) / wrapWidth * 360);
-  if (stage360BadgeEl) {
-    stage360BadgeEl.textContent = `360° PANORAMA • DRAG TO LOOK (${deg}°)`;
+// Node & material references
+const doorRefs = [];
+const wheelRefs = { FL: null, FR: null, RL: null, RR: null, steerFL: null, steerFR: null };
+const matRefs = {
+  paint: [],
+  skirt: [],
+  accent: [],
+  headlights: [],
+  taillights: [],
+  amber: [],
+  dest: []
+};
+
+// Smooth camera fly-to state
+let camFly = {
+  active: false,
+  progress: 0,
+  startPos: new THREE.Vector3(),
+  endPos: new THREE.Vector3(),
+  startTarget: new THREE.Vector3(),
+  endTarget: new THREE.Vector3()
+};
+
+const CAM_PRESETS = {
+  exterior: {
+    pos: new THREE.Vector3(6.8, 2.55, 7.8),
+    target: new THREE.Vector3(0, 1.35, 0.2),
+    minDist: 3.6,
+    maxDist: 17,
+    maxPolar: Math.PI * 0.485
+  },
+  cabin: {
+    pos: new THREE.Vector3(0.0, 1.66, -2.65),
+    target: new THREE.Vector3(0.0, 1.46, 3.6),
+    minDist: 0.15,
+    maxDist: 6.5,
+    maxPolar: Math.PI * 0.85
+  },
+  driver: {
+    pos: new THREE.Vector3(-0.70, 1.56, 3.92),
+    target: new THREE.Vector3(-0.68, 1.25, 5.55),
+    minDist: 0.15,
+    maxDist: 4.5,
+    maxPolar: Math.PI * 0.85
+  },
+  roof: {
+    pos: new THREE.Vector3(0.25, 9.4, 0.65),
+    target: new THREE.Vector3(0, 1.2, 0),
+    minDist: 4.5,
+    maxDist: 18,
+    maxPolar: Math.PI * 0.485
+  }
+};
+
+function initThreeBusEngine() {
+  if (threeReady) return;
+  threeReady = true;
+
+  const w = realStageEl.clientWidth || 640;
+  const h = realStageEl.clientHeight || 380;
+
+  renderer = new THREE.WebGLRenderer({
+    canvas: canvas3dEl,
+    antialias: true,
+    powerPreference: 'high-performance'
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1220);
+  scene.fog = new THREE.FogExp2(0x0b1220, 0.022);
+
+  pmremGen = new THREE.PMREMGenerator(renderer);
+  envRT = pmremGen.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = 1.05;
+
+  camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 100);
+  camera.position.copy(CAM_PRESETS.exterior.pos);
+
+  controls = new OrbitControls(camera, canvas3dEl);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.065;
+  controls.target.copy(CAM_PRESETS.exterior.target);
+  controls.minDistance = CAM_PRESETS.exterior.minDist;
+  controls.maxDistance = CAM_PRESETS.exterior.maxDist;
+  controls.maxPolarAngle = CAM_PRESETS.exterior.maxPolar;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 0.85;
+
+  controls.addEventListener('start', () => {
+    camFly.active = false;
+  });
+
+  // Studio Lights
+  hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.75);
+  scene.add(hemiLight);
+
+  keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+  keyLight.position.set(8, 12, 9);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 35;
+  keyLight.shadow.camera.left = -8;
+  keyLight.shadow.camera.right = 8;
+  keyLight.shadow.camera.top = 8;
+  keyLight.shadow.camera.bottom = -8;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  fillLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+  fillLight.position.set(-9, 5, -7);
+  scene.add(fillLight);
+
+  // Night Headlights & Cabin Lights (off in day mode)
+  headLightL = new THREE.SpotLight(0xfffbeb, 0, 26, Math.PI / 5.5, 0.45, 1.4);
+  headLightL.position.set(0.88, 0.78, 5.55);
+  headLightL.target.position.set(0.88, 0.0, 14);
+  scene.add(headLightL);
+  scene.add(headLightL.target);
+
+  headLightR = new THREE.SpotLight(0xfffbeb, 0, 26, Math.PI / 5.5, 0.45, 1.4);
+  headLightR.position.set(-0.88, 0.78, 5.55);
+  headLightR.target.position.set(-0.88, 0.0, 14);
+  scene.add(headLightR);
+  scene.add(headLightR.target);
+
+  cabinLight1 = new THREE.PointLight(0xfef3c7, 0, 6.5, 1.5);
+  cabinLight1.position.set(0, 2.35, 2.2);
+  scene.add(cabinLight1);
+
+  cabinLight2 = new THREE.PointLight(0xfef3c7, 0, 6.5, 1.5);
+  cabinLight2.position.set(0, 2.35, -2.0);
+  scene.add(cabinLight2);
+
+  // Reflective Showroom Floor & Turntable Ring
+  const floorGeo = new THREE.CircleGeometry(18, 64);
+  const floorMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    metalness: 0.75,
+    roughness: 0.24
+  });
+  floorMesh = new THREE.Mesh(floorGeo, floorMat);
+  floorMesh.rotation.x = -Math.PI / 2;
+  floorMesh.receiveShadow = true;
+  scene.add(floorMesh);
+
+  const ringGeo = new THREE.RingGeometry(6.2, 6.32, 96);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.65
+  });
+  floorRingMesh = new THREE.Mesh(ringGeo, ringMat);
+  floorRingMesh.rotation.x = -Math.PI / 2;
+  floorRingMesh.position.y = 0.012;
+  scene.add(floorRingMesh);
+
+  gridHelper = new THREE.PolarGridHelper(6.2, 16, 6, 64, 0x1e3a8a, 0x1e293b);
+  gridHelper.position.y = 0.008;
+  gridHelper.material.transparent = true;
+  gridHelper.material.opacity = 0.35;
+  scene.add(gridHelper);
+
+  // Responsive resize
+  const ro = new ResizeObserver(() => {
+    if (!renderer || !camera) return;
+    const nw = realStageEl.clientWidth || 640;
+    const nh = realStageEl.clientHeight || 380;
+    camera.aspect = nw / nh;
+    camera.updateProjectionMatrix();
+    renderer.setSize(nw, nh, false);
+  });
+  ro.observe(realStageEl);
+
+  loadBusGLB();
+}
+
+function loadBusGLB() {
+  const loader = new GLTFLoader();
+  loader.load(
+    'https://tevy.dev/models/non-step-city-bus/v1/lod0.glb',
+    (gltf) => {
+      busRoot = gltf.scene;
+      busRoot.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            const n = (m.name || '').toLowerCase();
+            if (n === 'paint_body' || n === 'roof_paint_body' || n === 'roof_paint') {
+              if (!matRefs.paint.includes(m)) matRefs.paint.push(m);
+            } else if (n === 'skirt_body' || n === 'skirt') {
+              if (!matRefs.skirt.includes(m)) matRefs.skirt.push(m);
+            } else if (n === 'accent_body') {
+              if (!matRefs.accent.includes(m)) matRefs.accent.push(m);
+            } else if (n === 'light_front_body') {
+              if (!matRefs.headlights.includes(m)) matRefs.headlights.push(m);
+            } else if (n === 'light_rear_body' || n === 'lamp_red_body') {
+              if (!matRefs.taillights.includes(m)) matRefs.taillights.push(m);
+            } else if (n === 'lamp_amber_body') {
+              if (!matRefs.amber.includes(m)) matRefs.amber.push(m);
+            } else if (n === 'dest_body' || n === 'dest') {
+              if (!matRefs.dest.includes(m)) matRefs.dest.push(m);
+            } else if (n === 'glass') {
+              m.transparent = true;
+              m.opacity = 0.42;
+              m.roughness = 0.04;
+              m.metalness = 0.1;
+            }
+          });
+        }
+      });
+
+      // Collect door nodes
+      const doorConfig = [
+        { name: 'door_front_a', dz: 0.46 },
+        { name: 'door_front_b', dz: -0.46 },
+        { name: 'door_mid', dz: -0.58 },
+        { name: 'door_rear', dz: -0.52 }
+      ];
+      doorConfig.forEach((cfg) => {
+        const node = busRoot.getObjectByName(cfg.name);
+        if (node) {
+          doorRefs.push({
+            node,
+            baseX: node.position.x,
+            baseZ: node.position.z,
+            dz: cfg.dz
+          });
+        }
+      });
+
+      // Collect wheel nodes
+      wheelRefs.FL = busRoot.getObjectByName('wheel_FL');
+      wheelRefs.FR = busRoot.getObjectByName('wheel_FR');
+      wheelRefs.RL = busRoot.getObjectByName('wheel_RL');
+      wheelRefs.RR = busRoot.getObjectByName('wheel_RR');
+      wheelRefs.steerFL = busRoot.getObjectByName('steer_FL');
+      wheelRefs.steerFR = busRoot.getObjectByName('steer_FR');
+
+      scene.add(busRoot);
+      applyBusLivery(currentLiveryHex);
+      applyNightVisuals();
+
+      glProgressFillEl.style.width = '100%';
+      setTimeout(() => glLoadingEl.classList.add('hidden'), 180);
+    },
+    (xhr) => {
+      if (xhr.total > 0) {
+        const pct = Math.min(98, Math.round((xhr.loaded / xhr.total) * 100));
+        glProgressFillEl.style.width = `${pct}%`;
+        glLoadingTextEl.textContent = `Loading 3D Bus Model... ${pct}%`;
+      }
+    },
+    (err) => {
+      console.error('GLB load error:', err);
+      glLoadingTextEl.textContent = 'Failed to load 3D model. Check connection.';
+    }
+  );
+}
+
+function applyBusLivery(hexStr) {
+  currentLiveryHex = hexStr;
+  const baseColor = new THREE.Color(hexStr);
+  const skirtColor = baseColor.clone().multiplyScalar(0.32);
+  const accentColor = baseColor.clone().offsetHSL(0.06, 0.1, 0.14);
+
+  matRefs.paint.forEach((m) => {
+    m.color.copy(baseColor);
+    m.metalness = 0.25;
+    m.roughness = 0.26;
+  });
+  matRefs.skirt.forEach((m) => {
+    m.color.copy(skirtColor);
+  });
+  matRefs.accent.forEach((m) => {
+    m.color.copy(accentColor);
+  });
+
+  if (swatchesWrap) {
+    swatchesWrap.querySelectorAll('.swatch').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.color.toLowerCase() === hexStr.toLowerCase());
+    });
   }
 }
 
-function renderExteriorTurntable() {
-  if (!extFrames.length) return;
-  const norm = ((extAngle % 360) + 360) % 360;
-  const sector = norm / 90;
-  const idxA = Math.floor(sector) % 4;
-  const idxB = (idxA + 1) % 4;
-  const blend = sector - Math.floor(sector);
-
-  extFrames.forEach((img, i) => {
-    if (i === idxA) {
-      img.style.opacity = String(1 - blend);
-      img.style.transform = i === 3 ? 'scaleX(-1) scale(1.03)' : 'scale(1.03)';
-    } else if (i === idxB) {
-      img.style.opacity = String(blend);
-      img.style.transform = i === 3 ? 'scaleX(-1) scale(1.03)' : 'scale(1.03)';
-    } else {
-      img.style.opacity = '0';
-    }
-  });
-
-  const deg = Math.round(norm);
-  const angleName = deg < 45 || deg >= 315 ? 'Front' : deg < 135 ? 'Right Side' : deg < 225 ? 'Rear' : 'Left Side';
-  if (stage360BadgeEl) {
-    stage360BadgeEl.textContent = `360° EXTERIOR • ${angleName} (${deg}°)`;
+function applyNightVisuals() {
+  if (!scene) return;
+  if (nightMode) {
+    scene.background.setHex(0x030712);
+    scene.fog.color.setHex(0x030712);
+    scene.environmentIntensity = 0.35;
+    hemiLight.intensity = 0.25;
+    keyLight.intensity = 0.45;
+    fillLight.intensity = 0.45;
+    headLightL.intensity = 38;
+    headLightR.intensity = 38;
+    cabinLight1.intensity = 4.2;
+    cabinLight2.intensity = 4.2;
+    matRefs.headlights.forEach((m) => {
+      m.emissive.setHex(0xfffbeb);
+      m.emissiveIntensity = 3.2;
+    });
+    matRefs.taillights.forEach((m) => {
+      m.emissive.setHex(0xff1e1e);
+      m.emissiveIntensity = 2.8;
+    });
+    matRefs.amber.forEach((m) => {
+      m.emissive.setHex(0xf59e0b);
+      m.emissiveIntensity = 2.2;
+    });
+    matRefs.dest.forEach((m) => {
+      m.emissiveIntensity = 2.6;
+    });
+  } else {
+    scene.background.setHex(0x0b1220);
+    scene.fog.color.setHex(0x0b1220);
+    scene.environmentIntensity = 1.05;
+    hemiLight.intensity = 0.75;
+    keyLight.intensity = 2.3;
+    fillLight.intensity = 0.9;
+    headLightL.intensity = 0;
+    headLightR.intensity = 0;
+    cabinLight1.intensity = 0;
+    cabinLight2.intensity = 0;
+    matRefs.headlights.forEach((m) => {
+      m.emissive.setHex(0xfffbeb);
+      m.emissiveIntensity = 0.4;
+    });
+    matRefs.taillights.forEach((m) => {
+      m.emissive.setHex(0xdc2626);
+      m.emissiveIntensity = 0.3;
+    });
+    matRefs.amber.forEach((m) => {
+      m.emissiveIntensity = 0.1;
+    });
+    matRefs.dest.forEach((m) => {
+      m.emissiveIntensity = 1.1;
+    });
   }
+}
+
+function flyToCamera(mode) {
+  if (!camera || !controls) return;
+  const preset = CAM_PRESETS[mode] || CAM_PRESETS.exterior;
+  camFly.startPos.copy(camera.position);
+  camFly.endPos.copy(preset.pos);
+  camFly.startTarget.copy(controls.target);
+  camFly.endTarget.copy(preset.target);
+  camFly.progress = 0;
+  camFly.active = true;
+
+  controls.minDistance = preset.minDist;
+  controls.maxDistance = preset.maxDist;
+  controls.maxPolarAngle = preset.maxPolar;
+  controls.autoRotate = autoSpin && (mode === 'exterior' || mode === 'roof');
 }
 
 function startStageLoop() {
   if (stageAnimId) cancelAnimationFrame(stageAnimId);
+  clock.getDelta();
   function loop() {
     stageAnimId = requestAnimationFrame(loop);
-    if (!modalEl.classList.contains('open')) return;
+    if (!modalEl.classList.contains('open') || !renderer) return;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const tNow = clock.elapsedTime;
 
-    if (camMode === 'exterior') {
-      if (autoSpin && !isStageDragging) {
-        extAngle = (extAngle + 0.35) % 360;
-      }
-      renderExteriorTurntable();
-    } else {
-      if (autoSpin && !isStageDragging) {
-        panoYawPx -= 0.7;
-      }
-      renderPanoView();
+    // Smooth camera preset fly-to
+    if (camFly.active) {
+      camFly.progress = Math.min(1, camFly.progress + dt * 2.1);
+      const ease = 1 - Math.pow(1 - camFly.progress, 3);
+      camera.position.lerpVectors(camFly.startPos, camFly.endPos, ease);
+      controls.target.lerpVectors(camFly.startTarget, camFly.endTarget, ease);
+      if (camFly.progress >= 1) camFly.active = false;
     }
+
+    // Smooth door animation
+    doorRefs.forEach((d) => {
+      const targetX = doorsOpen ? d.baseX + 0.16 : d.baseX;
+      const targetZ = doorsOpen ? d.baseZ + d.dz : d.baseZ;
+      d.node.position.x += (targetX - d.node.position.x) * Math.min(1, dt * 8);
+      d.node.position.z += (targetZ - d.node.position.z) * Math.min(1, dt * 8);
+    });
+
+    // Wheel drive animation
+    if (wheelsSpin) {
+      const spin = dt * 5.2;
+      if (wheelRefs.FL) wheelRefs.FL.rotation.x += spin;
+      if (wheelRefs.RL) wheelRefs.RL.rotation.x += spin;
+      if (wheelRefs.FR) wheelRefs.FR.rotation.x -= spin;
+      if (wheelRefs.RR) wheelRefs.RR.rotation.x -= spin;
+      const steerAng = Math.sin(tNow * 1.4) * 0.14;
+      if (wheelRefs.steerFL) wheelRefs.steerFL.rotation.y = steerAng;
+      if (wheelRefs.steerFR) wheelRefs.steerFR.rotation.y = steerAng;
+      if (gridHelper) gridHelper.rotation.y += dt * 0.45;
+    } else {
+      if (wheelRefs.steerFL) wheelRefs.steerFL.rotation.y *= 0.92;
+      if (wheelRefs.steerFR) wheelRefs.steerFR.rotation.y *= 0.92;
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
   }
   loop();
 }
@@ -658,21 +1029,15 @@ function setStageView(mode) {
 
   if (stageBusNameEl) stageBusNameEl.textContent = activeBus.name;
   if (stageViewLabelEl) stageViewLabelEl.textContent = `${viewMeta.label} • ${activeBus.operator.split('•')[0].trim()}`;
-
-  if (mode === 'exterior') {
-    panoViewerEl.classList.remove('active');
-    extTurntableEl.classList.add('active');
-    renderExteriorTurntable();
-  } else {
-    extTurntableEl.classList.remove('active');
-    panoViewerEl.classList.add('active');
-    panoYawPx = 0;
-    panoPitchPct = 50;
-    panoZoom = 130;
-    const panoUrl = (activeBus.pano360 && activeBus.pano360[mode]) || 'https://airtap.ai/files/blob_Y2V4aLOu0RnoRImeeZ8vn57eJp0P/pano_360_seater_cabin.jpg';
-    panoViewerEl.style.backgroundImage = `url('${panoUrl}')`;
-    renderPanoView();
+  if (stage360BadgeEl) {
+    stage360BadgeEl.textContent = mode === 'cabin'
+      ? 'INSIDE 3D CABIN • DRAG TO LOOK AROUND'
+      : mode === 'driver'
+      ? '3D DRIVER COCKPIT • DRAG TO LOOK'
+      : 'REAL 3D WEBGL • DRAG TO ORBIT • SCROLL TO ZOOM';
   }
+
+  flyToCamera(mode);
 }
 
 function stepStageView(delta) {
@@ -683,17 +1048,22 @@ function stepStageView(delta) {
 
 function initRealBusStage() {
   if (!activeBus) return;
-  extAngle = 0;
-  const angles = activeBus.exterior360 || [activeBus.photos.exterior, activeBus.photos.exterior, activeBus.photos.exterior, activeBus.photos.exterior];
-  extTurntableEl.innerHTML = angles.map((src, i) => `<img class="ext-frame" src="${src}" alt="${activeBus.name} angle ${i * 90}" />`).join('');
-  extFrames = Array.from(extTurntableEl.querySelectorAll('.ext-frame'));
+  initThreeBusEngine();
 
-  stageThumbsEl.innerHTML = STAGE_VIEWS.map(v => `
-    <button class="stage-thumb ${v.key === camMode ? 'active' : ''}" data-cam="${v.key}">
-      <img src="${activeBus.photos[v.key]}" alt="${v.label}" />
-      <span>${v.key === 'exterior' ? '360° Exterior' : v.key === 'cabin' ? '360° Cabin' : '360° Cockpit'}</span>
-    </button>
-  `).join('');
+  const hex = '#' + (activeBus.color || 0x0f62fe).toString(16).padStart(6, '0');
+  if (busRoot) applyBusLivery(hex);
+  else currentLiveryHex = hex;
+
+  stageThumbsEl.innerHTML = STAGE_VIEWS.map(v => {
+    const thumbPhoto = activeBus.photos[v.key] || activeBus.photos.exterior;
+    const shortLabel = v.key === 'exterior' ? '3D Exterior' : v.key === 'cabin' ? '3D Cabin' : v.key === 'driver' ? '3D Cockpit' : '3D Roof';
+    return `
+      <button class="stage-thumb ${v.key === camMode ? 'active' : ''}" data-cam="${v.key}">
+        <img src="${thumbPhoto}" alt="${v.label}" />
+        <span>${shortLabel}</span>
+      </button>
+    `;
+  }).join('');
 
   stageThumbsEl.querySelectorAll('.stage-thumb').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -707,42 +1077,7 @@ function initRealBusStage() {
   startStageLoop();
 }
 
-realStageEl.addEventListener('pointerdown', e => {
-  if (e.target.closest('.stage-nav')) return;
-  isStageDragging = true;
-  dragStartX = e.clientX;
-  dragStartY = e.clientY;
-  dragStartYaw = panoYawPx;
-  dragStartPitch = panoPitchPct;
-  dragStartExtAngle = extAngle;
-  realStageEl.setPointerCapture(e.pointerId);
-});
-
-realStageEl.addEventListener('pointermove', e => {
-  if (!isStageDragging) return;
-  const dx = e.clientX - dragStartX;
-  const dy = e.clientY - dragStartY;
-  if (camMode === 'exterior') {
-    extAngle = dragStartExtAngle - dx * 0.45;
-    renderExteriorTurntable();
-  } else {
-    panoYawPx = dragStartYaw + dx * 1.4;
-    panoPitchPct = Math.max(5, Math.min(95, dragStartPitch - dy * 0.25));
-    renderPanoView();
-  }
-});
-
-const endDrag = () => { isStageDragging = false; };
-realStageEl.addEventListener('pointerup', endDrag);
-realStageEl.addEventListener('pointercancel', endDrag);
-
-realStageEl.addEventListener('wheel', e => {
-  if (camMode === 'exterior') return;
-  e.preventDefault();
-  panoZoom = Math.max(105, Math.min(200, panoZoom - e.deltaY * 0.08));
-  renderPanoView();
-}, { passive: false });
-
+// HUD Button Listeners
 document.querySelectorAll('.cam-btn[data-cam]').forEach(btn => {
   btn.addEventListener('click', () => {
     setStageView(btn.dataset.cam);
@@ -752,6 +1087,34 @@ document.querySelectorAll('.cam-btn[data-cam]').forEach(btn => {
 autoSpinBtn.addEventListener('click', () => {
   autoSpin = !autoSpin;
   autoSpinBtn.textContent = autoSpin ? t('spin_on') : t('spin_off');
+  if (controls) {
+    controls.autoRotate = autoSpin && (camMode === 'exterior' || camMode === 'roof');
+  }
+});
+
+toggleDoorsBtn.addEventListener('click', () => {
+  doorsOpen = !doorsOpen;
+  toggleDoorsBtn.classList.toggle('active', doorsOpen);
+  toggleDoorsBtn.textContent = doorsOpen ? '🚪 Doors: Open' : '🚪 Doors';
+});
+
+toggleNightBtn.addEventListener('click', () => {
+  nightMode = !nightMode;
+  toggleNightBtn.classList.toggle('active', nightMode);
+  toggleNightBtn.textContent = nightMode ? '☀️ Day Studio' : '🌙 Night LED';
+  applyNightVisuals();
+});
+
+toggleWheelsBtn.addEventListener('click', () => {
+  wheelsSpin = !wheelsSpin;
+  toggleWheelsBtn.classList.toggle('active', wheelsSpin);
+  toggleWheelsBtn.textContent = wheelsSpin ? '⚙️ Driving...' : '⚙️ Drive';
+});
+
+swatchesWrap.querySelectorAll('.swatch').forEach(btn => {
+  btn.addEventListener('click', () => {
+    applyBusLivery(btn.dataset.color);
+  });
 });
 
 document.getElementById('stage-prev').addEventListener('click', () => stepStageView(-1));
