@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aether Bus // Real Bus &amp; Seat Booking</title>
+  <title>Aether Bus // Real 3D Bus &amp; Seat Booking</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <div class="shell">
@@ -16,7 +24,7 @@
         <div class="brand-icon">🚌</div>
         <div>
           <div class="brand-name">AETHER BUS</div>
-          <div class="brand-sub" data-i18n="brand_sub">Real Bus &amp; Seat Booking</div>
+          <div class="brand-sub" data-i18n="brand_sub">Real 3D Bus &amp; Seat Booking</div>
         </div>
       </a>
       <div class="lang-switch" role="group" aria-label="Language">
@@ -28,13 +36,13 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <div class="eyebrow" data-i18n="eyebrow">● LIVE SEAT AVAILABILITY &amp; REAL BUS PREVIEW</div>
-        <h1 data-i18n="hero_title">Book Your Bus Seat Easily. Inspect the Real Bus.</h1>
-        <p data-i18n="hero_desc">Choose your route, see the real bus exterior, inside cabin, and driver cockpit, and pick your exact seat in seconds.</p>
+        <div class="eyebrow" data-i18n="eyebrow">● LIVE SEAT AVAILABILITY &amp; REAL 3D BUS SHOWROOM</div>
+        <h1 data-i18n="hero_title">Book Your Bus Seat Easily. Inspect the Real 3D Bus.</h1>
+        <p data-i18n="hero_desc">Choose your route, orbit the real 3D bus exterior, fly inside the cabin and driver cockpit, open doors, test night LEDs, and pick your exact seat.</p>
 
         <div class="steps-bar">
           <div class="step-pill"><b>1</b> <span data-i18n="step1">Pick Route</span></div>
-          <div class="step-pill"><b>2</b> <span data-i18n="step2">View Real Bus</span></div>
+          <div class="step-pill"><b>2</b> <span data-i18n="step2">Inspect 3D Bus</span></div>
           <div class="step-pill"><b>3</b> <span data-i18n="step3">Select Seat</span></div>
           <div class="step-pill"><b>4</b> <span data-i18n="step4">Get E-Ticket</span></div>
         </div>
@@ -116,7 +124,7 @@
     </footer>
   </div>
 
-  <!-- REAL BUS & SEAT BOOKING MODAL -->
+  <!-- REAL 3D BUS & SEAT BOOKING MODAL -->
   <div class="modal-backdrop" id="seat-modal">
     <div class="modal">
       <div class="modal-head">
@@ -130,26 +138,49 @@
       <div class="modal-body">
         <div class="bus-stage-wrap">
           <div class="cam-modes">
-            <button class="cam-btn active" data-cam="exterior" data-i18n="cam_ext">Exterior</button>
+            <button class="cam-btn active" data-cam="exterior" data-i18n="cam_ext">Exterior 3D</button>
             <button class="cam-btn" data-cam="cabin" data-i18n="cam_cabin">Inside Cabin</button>
             <button class="cam-btn" data-cam="driver" data-i18n="cam_driver">Driver Cockpit</button>
+            <button class="cam-btn" data-cam="roof">Top View</button>
             <button class="cam-btn" id="auto-spin-btn">Auto-Tour: ON</button>
           </div>
+
           <div class="real-stage" id="real-stage">
-            <div id="pano-viewer" class="pano-viewer"></div>
-            <div id="ext-turntable" class="ext-turntable"></div>
-            <div class="stage-360-badge" id="stage-360-badge">360° • DRAG TO ROTATE • 0°</div>
-            <div class="stage-gradient"></div>
+            <canvas id="bus-3d-canvas"></canvas>
+
+            <div class="gl-loading" id="gl-loading">
+              <div class="gl-spinner"></div>
+              <div class="gl-loading-text" id="gl-loading-text">Loading 3D Bus Model...</div>
+              <div class="gl-progress-track"><div class="gl-progress-fill" id="gl-progress-fill"></div></div>
+            </div>
+
+            <div class="stage-360-badge" id="stage-360-badge">REAL 3D WEBGL • DRAG TO ORBIT • SCROLL TO ZOOM</div>
+
+            <div class="gl-hud-controls">
+              <button class="hud-pill" id="toggle-doors-btn" title="Open / Close Bus Doors">🚪 Doors</button>
+              <button class="hud-pill" id="toggle-night-btn" title="Toggle Night Studio &amp; Headlights">🌙 Night LED</button>
+              <button class="hud-pill" id="toggle-wheels-btn" title="Spin Wheels &amp; Drive Demo">⚙️ Drive</button>
+            </div>
+
+            <div class="livery-swatches" id="livery-swatches" title="Live Livery Color">
+              <button class="swatch active" data-color="#0f62fe" style="background:#0f62fe" aria-label="Volvo Blue"></button>
+              <button class="swatch" data-color="#0d9488" style="background:#0d9488" aria-label="Emerald Teal"></button>
+              <button class="swatch" data-color="#d97706" style="background:#d97706" aria-label="Sunset Amber"></button>
+              <button class="swatch" data-color="#334155" style="background:#334155" aria-label="Stealth Graphite"></button>
+              <button class="swatch" data-color="#e2e8f0" style="background:#e2e8f0" aria-label="Pearl White"></button>
+            </div>
+
             <button class="stage-nav prev" id="stage-prev" aria-label="Previous View">‹</button>
             <button class="stage-nav next" id="stage-next" aria-label="Next View">›</button>
             <div class="stage-overlay">
               <div class="stage-bus-name" id="stage-bus-name">Volvo 9600 Multi-Axle AC</div>
-              <div class="stage-view-label" id="stage-view-label">Exterior View • Shyamoli Paribahan</div>
+              <div class="stage-view-label" id="stage-view-label">3D Exterior Orbit • Shyamoli Paribahan</div>
             </div>
           </div>
+
           <div class="stage-thumbs" id="stage-thumbs"></div>
           <div class="stage-hint">
-            <span data-i18n="hint_drag">Swipe or tap thumbnails</span>
+            <span data-i18n="hint_drag">Drag to orbit 360° • Scroll/pinch to zoom • Right-drag to pan</span>
             <span data-i18n="hint_tap">Select your seat on the right</span>
           </div>
         </div>
@@ -205,6 +236,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=10"></script>
+  <script type="module" src="app.js?v=11"></script>
 </body>
 </html>
