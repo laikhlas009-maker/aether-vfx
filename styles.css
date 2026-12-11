@@ -1030,3 +1030,154 @@ body {
 .stage-nav {
   z-index: 5;
 }
+
+/* ==================== V11 REAL 3D WEBGL SHOWROOM ==================== */
+#bus-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+  border-radius: inherit;
+}
+
+.gl-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.98));
+  color: #e2e8f0;
+  transition: opacity 0.35s ease;
+}
+
+.gl-loading.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gl-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(56, 189, 248, 0.2);
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  animation: glSpin 0.8s linear infinite;
+}
+
+@keyframes glSpin {
+  to { transform: rotate(360deg); }
+}
+
+.gl-loading-text {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.gl-progress-track {
+  width: 170px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.gl-progress-fill {
+  width: 10%;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #3b82f6);
+  transition: width 0.2s ease;
+}
+
+.gl-hud-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.hud-pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(6, 9, 19, 0.76);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+.hud-pill:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.hud-pill.active {
+  background: rgba(14, 165, 233, 0.88);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+.livery-swatches {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(6, 9, 19, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.18);
+}
+
+.swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.8);
+  transform: scale(1.15);
+}
+
+@media (max-width: 640px) {
+  .gl-hud-controls {
+    top: auto;
+    bottom: 52px;
+    right: 10px;
+  }
+  .livery-swatches {
+    bottom: 12px;
+    right: 10px;
+  }
+  .stage-360-badge {
+    font-size: 10px;
+    padding: 5px 9px;
+  }
+}
+
